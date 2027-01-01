@@ -18,6 +18,6 @@
 
 ## GitHub Pages
 
-저장소: https://github.com/pdtco2026/itc-speaking-practice
+저장소: https://github.com/pdtco2026/main
 
-GitHub Actions가 `main` 브랜치의 변경 사항을 배포합니다. 사이트 주소는 https://pdtco2026.github.io/itc-speaking-practice/ 입니다.
+GitHub Actions가 `main` 브랜치의 변경 사항을 배포합니다. 사이트 주소는 https://pdtco2026.github.io/main/ 입니다.
