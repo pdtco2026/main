@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 겨울방학 공부 & 보상 챌린지</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR for friendly, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Jua&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        display: ['"Jua"', 'sans-serif'],
+                    },
+                    colors: {
+                        child1: {
+                            50: '#FFF1F2',
+                            100: '#FFE4E6',
+                            200: '#FECDD3',
+                            400: '#FB7185',
+                            500: '#F43F5E',
+                            600: '#E11D48',
+                        },
+                        child2: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        warm: {
+                            bg: '#FFFBF5',
+                            card: '#FFFFFF',
+                            border: '#F3EAE0',
+                            text: '#3D352E',
+                            sub: '#7D7168'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFBF5;
+            color: #3D352E;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth Checkbox Animation */
+        @keyframes popIn {
+            0% { transform: scale(0.7); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .check-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* Custom Scrollbar for horizontal tables */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F3EAE0;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #D6C7B7;
+            border-radius: 10px;
+        }
+        .badge-glow {
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-warm-border sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-white shadow-sm text-xl">
+                    ⛄
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl text-warm-text leading-tight tracking-wide">
+                        2027 겨울방학 챌린지
+                    </h1>
+                    <p class="text-xs text-warm-sub font-medium">2027.01.01 ~ 2027.02.28 (59일)</p>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button id="btn-today" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <span class="hidden sm:inline">오늘로 이동</span>
+                </button>
+                <button id="btn-settings" class="p-2.5 rounded-xl bg-warm-bg hover:bg-warm-border text-warm-text border border-warm-border transition shadow-sm" title="설정 및 데이터 백업">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- Child Selector Tabs & Name Edit -->
+        <section class="bg-white rounded-3xl p-2 shadow-sm border border-warm-border flex flex-col sm:flex-row gap-2">
+            <div class="flex flex-1 gap-2">
+                <!-- Child 1 Tab -->
+                <button id="tab-child1" class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold transition-all text-base">
+                    <span class="text-xl">👧</span>
+                    <span id="label-child1" class="truncate">첫째</span>
+                    <span class="ml-1 text-xs opacity-70 hover:opacity-100 p-1 rounded-full hover:bg-black/5 edit-name-btn" data-child="child1" title="이름 수정">
+                        <i class="fa-solid fa-pen"></i>
+                    </span>
+                </button>
+                <!-- Child 2 Tab -->
+                <button id="tab-child2" class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold transition-all text-base">
+                    <span class="text-xl">👦</span>
+                    <span id="label-child2" class="truncate">둘째</span>
+                    <span class="ml-1 text-xs opacity-70 hover:opacity-100 p-1 rounded-full hover:bg-black/5 edit-name-btn" data-child="child2" title="이름 수정">
+                        <i class="fa-solid fa-pen"></i>
+                    </span>
+                </button>
+            </div>
+            <!-- Side-by-side View Toggle -->
+            <button id="tab-both" class="sm:w-auto flex items-center justify-center gap-2 py-3 px-5 rounded-2xl font-bold transition-all text-sm sm:text-base border border-dashed border-warm-border text-warm-sub hover:bg-warm-bg">
+                <i class="fa-solid fa-table-columns"></i>
+                <span>나란히 보기</span>
+            </button>
+        </section>
+
+        <!-- Dynamic Content Area -->
+        <div id="content-area" class="space-y-6">
+            <!-- Rendered by JS -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-warm-sub">
+        모든 기록은 브라우저에 자동 저장됩니다. 2027년 멋진 겨울방학을 응원해요! 🎉
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-warm-text text-white px-5 py-3 rounded-2xl shadow-lg font-medium text-sm flex items-center gap-2">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg">저장되었습니다.</span>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Child Name -->
+    <div id="modal-name" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-warm-border space-y-4">
+            <h3 class="font-display text-xl text-warm-text">자녀 이름 수정</h3>
+            <input type="text" id="input-child-name" maxlength="10" placeholder="예: 민지, 도윤" class="w-full px-4 py-3 rounded-2xl border border-warm-border focus:outline-none focus:ring-2 focus:ring-amber-400 text-base font-medium">
+            <div class="flex gap-2 justify-end pt-2">
+                <button onclick="closeModal('modal-name')" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">취소</button>
+                <button id="btn-save-name" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-white font-bold text-sm transition shadow-sm">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Manage Goals (Add/Edit/Delete) -->
+    <div id="modal-goals" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-warm-border space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl text-warm-text"><span id="modal-goals-title"></span> 목표 관리</h3>
+                <button onclick="closeModal('modal-goals')" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Add New Goal Form -->
+            <div class="flex gap-2">
+                <select id="select-goal-icon" class="px-2 py-2.5 rounded-xl border border-warm-border bg-warm-bg text-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <option value="📘">📘</option>
+                    <option value="🔤">🔤</option>
+                    <option value="📖">📖</option>
+                    <option value="🪈">🪈</option>
+                    <option value="✏️">✏️</option>
+                    <option value="🎹">🎹</option>
+                    <option value="🏃">🏃</option>
+                    <option value="🎨">🎨</option>
+                    <option value="🧮">🧮</option>
+                    <option value="🔬">🔬</option>
+                    <option value="🌍">🌍</option>
+                    <option value="⭐">⭐</option>
+                </select>
+                <input type="text" id="input-new-goal" maxlength="12" placeholder="새 목표 입력 (예: 한자쓰기)" class="flex-1 px-3 py-2.5 rounded-xl border border-warm-border focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-medium">
+                <button id="btn-add-goal" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-white font-bold text-sm transition whitespace-nowrap shadow-sm">
+                    추가
+                </button>
+            </div>
+
+            <!-- Goal List -->
+            <div id="goal-list-container" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="pt-2 border-t border-warm-border flex justify-end">
+                <button onclick="closeModal('modal-goals')" class="px-5 py-2.5 rounded-xl bg-warm-text text-white font-bold text-sm transition">완료</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Settings & Backup -->
+    <div id="modal-settings" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-warm-border space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl text-warm-text">설정 및 데이터 관리</h3>
+                <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Reward Threshold -->
+            <div class="p-4 rounded-2xl bg-warm-bg border border-warm-border space-y-2">
+                <label class="text-sm font-bold text-warm-text flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    주간 보상 획득 기준 (%)
+                </label>
+                <p class="text-xs text-warm-sub">한 주 동안 이 비율 이상 숙제를 완료하면 '보상 획득!' 배지가 활성화됩니다.</p>
+                <div class="flex items-center gap-3 pt-1">
+                    <input type="range" id="input-threshold" min="50" max="100" step="5" class="flex-1 accent-amber-500">
+                    <span id="label-threshold" class="font-display text-lg text-amber-600 w-12 text-right">100%</span>
+                </div>
+            </div>
+
+            <!-- Backup / Restore -->
+            <div class="space-y-2.5">
+                <h4 class="text-sm font-bold text-warm-text">데이터 백업 및 복원</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-export" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm transition">
+                        <i class="fa-solid fa-download"></i>
+                        JSON 내보내기
+                    </button>
+                    <label class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-sm transition cursor-pointer">
+                        <i class="fa-solid fa-upload"></i>
+                        JSON 가져오기
+                        <input type="file" id="input-import" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Reset Data -->
+            <div class="pt-3 border-t border-warm-border space-y-2">
+                <h4 class="text-sm font-bold text-rose-600">데이터 초기화</h4>
+                <p class="text-xs text-warm-sub">모든 체크 기록, 자녀 이름, 보상 내용이 삭제됩니다. (되돌릴 수 없음)</p>
+                <button id="btn-reset-prompt" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-sm transition">
+                    전체 데이터 초기화
+                </button>
+                <div id="reset-confirm-box" class="hidden bg-rose-100 p-3 rounded-xl space-y-2">
+                    <p class="text-xs font-bold text-rose-800 text-center">정말로 모든 데이터를 초기화할까요?</p>
+                    <div class="flex gap-2">
+                        <button id="btn-reset-cancel" class="flex-1 py-1.5 rounded-lg bg-white text-gray-700 text-xs font-bold">취소</button>
+                        <button id="btn-reset-confirm" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">네, 초기화</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Date & Week Generation (2027-01-01 to 2027-02-28) ---
+        const START_DATE_STR = '2027-01-01';
+        const END_DATE_STR = '2027-02-28';
+        const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function generateWeeks() {
+            const weeks = [];
+            let current = new Date(2027, 0, 1); // Jan 1, 2027 (Friday)
+            const end = new Date(2027, 1, 28);  // Feb 28, 2027 (Sunday)
+            let weekNum = 1;
+
+            while (current <= end) {
+                const days = [];
+                // Find the end of this week (Sunday) or the end of vacation
+                while (current <= end) {
+                    days.push({
+                        key: formatDateKey(current),
+                        month: current.getMonth() + 1,
+                        date: current.getDate(),
+                        dayIdx: current.getDay(),
+                        dayName: DAY_NAMES[current.getDay()]
+                    });
+                    const isSunday = current.getDay() === 0;
+                    current.setDate(current.getDate() + 1);
+                    if (isSunday) break;
+                }
+                const first = days[0];
+                const last = days[days.length - 1];
+                weeks.push({
+                    num: weekNum,
+                    label: `${first.month}/${first.date}(${first.dayName}) ~ ${last.month}/${last.date}(${last.dayName})`,
+                    days: days
+                });
+                weekNum++;
+            }
+            return weeks;
+        }
+
+        const WEEKS = generateWeeks();
+        const ALL_DAYS = WEEKS.flatMap(w => w.days);
+
+        // Today key (clamped to vacation range for default selection, or real today)
+        function getTodayKey() {
+            const now = new Date();
+            const k = formatDateKey(now);
+            if (k >= START_DATE_STR && k <= END_DATE_STR) return k;
+            return START_DATE_STR;
+        }
+
+        function findWeekIndexByDate(dateKey) {
+            const idx = WEEKS.findIndex(w => w.days.some(d => d.key === dateKey));
+            return idx >= 0 ? idx : 0;
+        }
+
+        // --- 2. State & LocalStorage ---
+        const STORAGE_KEY = 'winter_vacation_2027_v1';
+
+        const DEFAULT_GOALS = [
+            { id: 'math', name: '수학', icon: '📘' },
+            { id: 'eng', name: '영어', icon: '🔤' },
+            { id: 'kor', name: '국어', icon: '📖' },
+            { id: 'rec', name: '리코더', icon: '🪈' }
+        ];
+
+        function getDefaultState() {
+            return {
+                activeTab: 'child1', // 'child1' | 'child2' | 'both'
+                activeWeekIdx: findWeekIndexByDate(getTodayKey()),
+                rewardThreshold: 100, // percentage
+                children: {
+                    child1: {
+                        name: '첫째',
+                        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+                        checks: {}, // { '2027-01-01': { 'math': true, ... } }
+                        rewards: {} // { 1: { text: '주말에 영화 보기', paid: false }, ... }
+                    },
+                    child2: {
+                        name: '둘째',
+                        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+                        checks: {},
+                        rewards: {}
+                    }
+                }
+            };
+        }
+
+        let state = loadState();
+        let editingChildForName = null;
+        let editingChildForGoals = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultState();
+                const parsed = JSON.parse(raw);
+                // Ensure structure integrity
+                const def = getDefaultState();
+                return {
+                    ...def,
+                    ...parsed,
+                    children: {
+                        child1: { ...def.children.child1, ...(parsed.children?.child1 || {}) },
+                        child2: { ...def.children.child2, ...(parsed.children?.child2 || {}) }
+                    }
+                };
+            } catch (e) {
+                console.error('Failed to load state:', e);
+                return getDefaultState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+                showToast('저장에 실패했습니다. 저장 공간을 확인하세요.', '⚠️');
+            }
+        }
+
+        // --- 3. Toast & Celebration ---
+        let toastTimer = null;
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.65 },
+                    colors: ['#FB7185', '#38BDF8', '#FBBF24', '#34D399', '#A78BFA']
+                });
+            }
+        }
+
+        // --- 4. Calculations & Stats ---
+        function calcWeekStats(childKey, weekIdx) {
+            const child = state.children[childKey];
+            const week = WEEKS[weekIdx];
+            const total = week.days.length * child.goals.length;
+            let done = 0;
+
+            week.days.forEach(d => {
+                const dayChecks = child.checks[d.key] || {};
+                child.goals.forEach(g => {
+                    if (dayChecks[g.id]) done++;
+                });
+            });
+
+            const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+            const achieved = total > 0 && pct >= state.rewardThreshold;
+            return { done, total, pct, achieved };
+        }
+
+        function calcOverallStats(childKey) {
+            const child = state.children[childKey];
+            const goals = child.goals;
+            const totalGoalsCount = goals.length;
+            
+            let completedDays = 0;
+            let currentStreak = 0;
+            let maxStreak = 0;
+            let tempStreak = 0;
+            const goalStats = {};
+            goals.forEach(g => { goalStats[g.id] = { name: g.name, icon: g.icon, done: 0, total: ALL_DAYS.length }; });
+
+            const todayKey = getTodayKey();
+            let daysUpToToday = 0;
+
+            ALL_DAYS.forEach(d => {
+                const dayChecks = child.checks[d.key] || {};
+                let dayDone = 0;
+                goals.forEach(g => {
+                    if (dayChecks[g.id]) {
+                        dayDone++;
+                        goalStats[g.id].done++;
+                    }
+                });
+                const isDayPerfect = totalGoalsCount > 0 && dayDone === totalGoalsCount;
+                if (isDayPerfect) {
+                    completedDays++;
+                    tempStreak++;
+                    if (tempStreak > maxStreak) maxStreak = tempStreak;
+                } else {
+                    tempStreak = 0;
+                }
+
+                if (d.key <= todayKey) {
+                    daysUpToToday++;
+                }
+            });
+
+            // Calculate current streak going backwards from today
+            const todayIdx = ALL_DAYS.findIndex(d => d.key === todayKey);
+            for (let i = todayIdx; i >= 0; i--) {
+                const d = ALL_DAYS[i];
+                const dayChecks = child.checks[d.key] || {};
+                const allDone = totalGoalsCount > 0 && goals.every(g => dayChecks[g.id]);
+                if (allDone) {
+                    currentStreak++;
+                } else {
+                    // If today isn't finished yet, don't break streak from yesterday
+                    if (i === todayIdx) continue;
+                    break;
+                }
+            }
+
+            // Total earned rewards
+            let earnedRewards = 0;
+            WEEKS.forEach((_, idx) => {
+                if (calcWeekStats(childKey, idx).achieved) earnedRewards++;
+            });
+
+            return {
+                completedDays,
+                totalDays: ALL_DAYS.length,
+                daysUpToToday,
+                currentStreak,
+                maxStreak,
+                earnedRewards,
+                goalStats: Object.values(goalStats)
+            };
+        }
+
+        // --- 5. Rendering ---
+        function getTheme(childKey) {
+            if (childKey === 'child1') {
+                return {
+                    badge: 'bg-child1-100 text-child1-600',
+                    bgSoft: 'bg-child1-50',
+                    border: 'border-child1-200',
+                    btn: 'bg-child1-500 hover:bg-child1-600 text-white',
+                    checkOn: 'bg-child1-500 border-child1-500 text-white',
+                    bar: 'bg-gradient-to-r from-child1-400 to-rose-400',
+                    text: 'text-child1-600',
+                    ring: 'ring-child1-400',
+                    avatar: '👧'
+                };
+            }
+            return {
+                badge: 'bg-child2-100 text-child2-600',
+                bgSoft: 'bg-child2-50',
+                border: 'border-child2-200',
+                btn: 'bg-child2-500 hover:bg-child2-600 text-white',
+                checkOn: 'bg-child2-500 border-child2-500 text-white',
+                bar: 'bg-gradient-to-r from-child2-400 to-cyan-400',
+                text: 'text-child2-600',
+                ring: 'ring-child2-400',
+                avatar: '👦'
+            };
+        }
+
+        function updateTabsUI() {
+            const t1 = document.getElementById('tab-child1');
+            const t2 = document.getElementById('tab-child2');
+            const tb = document.getElementById('tab-both');
+
+            document.getElementById('label-child1').textContent = state.children.child1.name;
+            document.getElementById('label-child2').textContent = state.children.child2.name;
+
+            // Reset
+            [t1, t2, tb].forEach(el => {
+                el.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold transition-all text-sm sm:text-base text-warm-sub hover:bg-warm-bg';
+            });
+            t1.classList.add('flex-1');
+            t2.classList.add('flex-1');
+
+            if (state.activeTab === 'child1') {
+                t1.className = 'flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold transition-all text-sm sm:text-base bg-child1-500 text-white shadow-md shadow-child1-200';
+            } else if (state.activeTab === 'child2') {
+                t2.className = 'flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold transition-all text-sm sm:text-base bg-child2-500 text-white shadow-md shadow-child2-200';
+            } else {
+                tb.className = 'sm:w-auto flex items-center justify-center gap-2 py-3 px-5 rounded-2xl font-bold transition-all text-sm sm:text-base bg-amber-400 text-white shadow-md shadow-amber-200';
+            }
+        }
+
+        function renderWeekSelector() {
+            const week = WEEKS[state.activeWeekIdx];
+            const buttons = WEEKS.map((w, idx) => {
+                const isActive = idx === state.activeWeekIdx;
+                return `
+                    <button onclick="setWeek(${idx})" class="flex-shrink-0 px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                        isActive 
+                            ? 'bg-warm-text text-white shadow-sm' 
+                            : 'bg-white border border-warm-border text-warm-sub hover:bg-warm-bg'
+                    }">
+                        ${w.num}주차
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-warm-border space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="setWeek(${Math.max(0, state.activeWeekIdx - 1)})" class="w-9 h-9 rounded-xl bg-warm-bg hover:bg-warm-border flex items-center justify-center text-warm-text transition ${state.activeWeekIdx === 0 ? 'opacity-40 pointer-events-none' : ''}">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <div class="text-center">
+                            <span class="font-display text-lg sm:text-xl text-warm-text">${week.num}주차</span>
+                            <span class="block sm:inline sm:ml-2 text-xs sm:text-sm font-medium text-warm-sub">${week.label}</span>
+                        </div>
+                        <button onclick="setWeek(${Math.min(WEEKS.length - 1, state.activeWeekIdx + 1)})" class="w-9 h-9 rounded-xl bg-warm-bg hover:bg-warm-border flex items-center justify-center text-warm-text transition ${state.activeWeekIdx === WEEKS.length - 1 ? 'opacity-40 pointer-events-none' : ''}">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto custom-scroll pb-1">
+                        ${buttons}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChildWeeklyCard(childKey, isCompact = false) {
+            const child = state.children[childKey];
+            const theme = getTheme(childKey);
+            const week = WEEKS[state.activeWeekIdx];
+            const wStats = calcWeekStats(childKey, state.activeWeekIdx);
+            const reward = child.rewards[week.num] || { text: '', paid: false };
+            const todayKey = getTodayKey();
+
+            // Header row for table
+            const dayHeaders = week.days.map(d => {
+                const isToday = d.key === todayKey;
+                const isWeekend = d.dayIdx === 0 || d.dayIdx === 6;
+                return `
+                    <th class="py-2.5 px-1.5 text-center min-w-[46px] ${isToday ? 'bg-amber-50/90 rounded-t-xl' : ''}">
+                        <div class="text-[11px] font-bold ${isWeekend ? 'text-rose-500' : 'text-warm-sub'}">${d.dayName}</div>
+                        <div class="text-xs sm:text-sm font-extrabold ${isToday ? 'text-amber-600' : 'text-warm-text'}">${d.month}/${d.date}</div>
+                        ${isToday ? '<div class="w-1.5 h-1.5 rounded-full bg-amber-400 mx-auto mt-0.5"></div>' : ''}
+                    </th>
+                `;
+            }).join('');
+
+            // Body rows (goals)
+            const goalRows = child.goals.length === 0
+                ? `<tr><td colspan="${week.days.length + 1}" class="py-8 text-center text-sm text-warm-sub">등록된 목표가 없습니다. 우측 상단 '목표 관리'에서 추가해주세요!</td></tr>`
+                : child.goals.map(g => {
+                    const cells = week.days.map(d => {
+                        const checked = !!(child.checks[d.key]?.[g.id]);
+                        const isToday = d.key === todayKey;
+                        return `
+                            <td class="py-2 px-1 text-center ${isToday ? 'bg-amber-50/50' : ''}">
+                                <button 
+                                    onclick="toggleCheck('${childKey}', '${d.key}', '${g.id}')"
+                                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 mx-auto flex items-center justify-center transition-all duration-150 ${
+                                        checked 
+                                            ? theme.checkOn + ' shadow-sm check-pop' 
+                                            : 'bg-white border-warm-border hover:border-amber-300 text-transparent'
+                                    }"
+                                    aria-label="${d.month}월 ${d.date}일 ${g.name}"
+                                >
+                                    <i class="fa-solid fa-check text-base"></i>
+                                </button>
+                            </td>
+                        `;
+                    }).join('');
+
+                    return `
+                        <tr class="border-t border-warm-border/70 hover:bg-warm-bg/40 transition">
+                            <td class="py-2.5 pl-2 pr-3 font-bold text-sm text-warm-text whitespace-nowrap sticky left-0 bg-white/95 backdrop-blur-sm z-10">
+                                <span class="mr-1.5 text-base">${g.icon}</span>${g.name}
+                            </td>
+                            ${cells}
+                        </tr>
+                    `;
+                }).join('');
+
+            return `
+                <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border ${theme.border} space-y-5">
+                    <!-- Card Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-2xl ${theme.bgSoft} flex items-center justify-center text-xl shadow-inner">${theme.avatar}</span>
+                            <div>
+                                <h2 class="font-display text-xl text-warm-text">${child.name}</h2>
+                                <p class="text-xs font-medium text-warm-sub">${week.num}주차 달성: <strong class="${theme.text}">${wStats.done} / ${wStats.total}</strong></p>
+                            </div>
+                        </div>
+                        <button onclick="openGoalsModal('${childKey}')" class="px-3 py-2 rounded-xl bg-warm-bg hover:bg-warm-border text-warm-text text-xs font-bold border border-warm-border transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check"></i>
+                            목표 관리
+                        </button>
+                    </div>
+
+                    <!-- Weekly Checklist Table -->
+                    <div class="overflow-x-auto custom-scroll -mx-2 px-2">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr>
+                                    <th class="py-2.5 pl-2 pr-3 text-left text-xs font-bold text-warm-sub whitespace-nowrap sticky left-0 bg-white z-10">목표(숙제)</th>
+                                    ${dayHeaders}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${goalRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Weekly Progress & Reward Box -->
+                    <div class="rounded-2xl p-4 ${wStats.achieved ? 'bg-amber-50 border-2 border-amber-300 badge-glow' : 'bg-warm-bg border border-warm-border'} transition-all space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${wStats.achieved ? '🏆' : '🎯'}</span>
+                                <span class="font-bold text-sm text-warm-text">${week.num}주차 달성률</span>
+                                ${wStats.achieved ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-white text-[11px] font-bold animate-bounce">보상 획득!</span>' : ''}
+                            </div>
+                            <span class="font-display text-xl ${wStats.achieved ? 'text-amber-600' : theme.text}">${wStats.pct}%</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-white rounded-full overflow-hidden shadow-inner border border-warm-border/60">
+                            <div class="h-full ${wStats.achieved ? 'bg-gradient-to-r from-amber-300 to-orange-400' : theme.bar} transition-all duration-500 rounded-full" style="width: ${wStats.pct}%"></div>
+                        </div>
+
+                        <!-- Reward Input & Paid Checkbox -->
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <div class="flex-1 flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-warm-border focus-within:ring-2 focus-within:ring-amber-400">
+                                <span class="text-base" title="이번 주 보상">🎁</span>
+                                <input 
+                                    type="text" 
+                                    value="${reward.text.replace(/"/g, '&quot;')}" 
+                                    onchange="updateRewardText('${childKey}', ${week.num}, this.value)"
+                                    placeholder="${week.num}주차 보상 입력 (예: 주말 영화, 간식, 게임 1시간)" 
+                                    class="w-full text-sm font-medium text-warm-text focus:outline-none bg-transparent"
+                                >
+                            </div>
+                            <label class="flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer select-none transition text-xs font-bold whitespace-nowrap ${
+                                reward.paid 
+                                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm' 
+                                    : 'bg-white border-warm-border text-warm-sub hover:bg-gray-50'
+                            }">
+                                <input type="checkbox" class="sr-only" ${reward.paid ? 'checked' : ''} onchange="toggleRewardPaid('${childKey}', ${week.num})">
+                                <i class="fa-solid ${reward.paid ? 'fa-circle-check' : 'fa-circle'}"></i>
+                                보상 지급 완료
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStatsDashboard(childKey) {
+            const child = state.children[childKey];
+            const theme = getTheme(childKey);
+            const stats = calcOverallStats(childKey);
+
+            const subjectBars = stats.goalStats.map(g => {
+                const pct = g.total === 0 ? 0 : Math.round((g.done / g.total) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-warm-text">${g.icon} ${g.name}</span>
+                            <span class="${theme.text}">${g.done}/${g.total}일 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-warm-bg rounded-full overflow-hidden">
+                            <div class="h-full ${theme.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-warm-border space-y-5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">📊</span>
+                        <h3 class="font-display text-lg sm:text-xl text-warm-text">${child.name} 전체 방학 통계</h3>
+                    </div>
+
+                    <!-- Summary Metric Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="p-4 rounded-2xl ${theme.bgSoft} border ${theme.border}">
+                            <div class="text-xs font-bold text-warm-sub mb-1">완벽 달성 일수</div>
+                            <div class="font-display text-2xl ${theme.text}">${stats.completedDays}<span class="text-sm font-sans font-bold text-warm-sub"> / ${stats.totalDays}일</span></div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                            <div class="text-xs font-bold text-warm-sub mb-1">현재 연속 달성</div>
+                            <div class="font-display text-2xl text-amber-600">🔥 ${stats.currentStreak}<span class="text-sm font-sans font-bold text-warm-sub">일 연속</span></div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-xs font-bold text-warm-sub mb-1">최고 연속 기록</div>
+                            <div class="font-display text-2xl text-emerald-600">⭐ ${stats.maxStreak}<span class="text-sm font-sans font-bold text-warm-sub">일</span></div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+                            <div class="text-xs font-bold text-warm-sub mb-1">획득한 주간 보상</div>
+                            <div class="font-display text-2xl text-purple-600">🎁 ${stats.earnedRewards}<span class="text-sm font-sans font-bold text-warm-sub"> / ${WEEKS.length}주</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Per-subject progress -->
+                    <div class="pt-2 space-y-3">
+                        <h4 class="text-sm font-bold text-warm-text">과목별 전체 달성률 (59일 기준)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                            ${subjectBars || '<p class="text-xs text-warm-sub">등록된 과목이 없습니다.</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApp() {
+            updateTabsUI();
+            const container = document.getElementById('content-area');
+            let html = renderWeekSelector();
+
+            if (state.activeTab === 'both') {
+                html += `
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        ${renderChildWeeklyCard('child1', true)}
+                        ${renderChildWeeklyCard('child2', true)}
+                    </div>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        ${renderStatsDashboard('child1')}
+                        ${renderStatsDashboard('child2')}
+                    </div>
+                `;
+            } else {
+                html += renderChildWeeklyCard(state.activeTab, false);
+                html += renderStatsDashboard(state.activeTab);
+            }
+
+            container.innerHTML = html;
+        }
+
+        // --- 6. Actions ---
+        window.setWeek = function(idx) {
+            state.activeWeekIdx = idx;
+            saveState();
+            renderApp();
+        };
+
+        window.toggleCheck = function(childKey, dateKey, goalId) {
+            const prevStats = calcWeekStats(childKey, state.activeWeekIdx);
+            const child = state.children[childKey];
+            if (!child.checks[dateKey]) child.checks[dateKey] = {};
+            child.checks[dateKey][goalId] = !child.checks[dateKey][goalId];
+            
+            const newStats = calcWeekStats(childKey, state.activeWeekIdx);
+            saveState();
+            renderApp();
+
+            // Celebrate if threshold newly achieved!
+            if (!prevStats.achieved && newStats.achieved) {
+                fireConfetti();
+                showToast(`${child.name}, ${WEEKS[state.activeWeekIdx].num}주차 보상 획득! 🎉`, '🏆');
+            }
+        };
+
+        window.updateRewardText = function(childKey, weekNum, text) {
+            const child = state.children[childKey];
+            if (!child.rewards[weekNum]) child.rewards[weekNum] = { text: '', paid: false };
+            child.rewards[weekNum].text = text;
+            saveState();
+            showToast('주간 보상이 저장되었습니다.', '🎁');
+        };
+
+        window.toggleRewardPaid = function(childKey, weekNum) {
+            const child = state.children[childKey];
+            if (!child.rewards[weekNum]) child.rewards[weekNum] = { text: '', paid: false };
+            child.rewards[weekNum].paid = !child.rewards[weekNum].paid;
+            saveState();
+            renderApp();
+            if (child.rewards[weekNum].paid) {
+                showToast('보상 지급 완료로 체크했어요!', '✅');
+            }
+        };
+
+        // --- 7. Modals ---
+        window.closeModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        // Name Edit Modal
+        function openNameModal(childKey) {
+            editingChildForName = childKey;
+            const input = document.getElementById('input-child-name');
+            input.value = state.children[childKey].name;
+            openModal('modal-name');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        document.getElementById('btn-save-name').addEventListener('click', () => {
+            if (!editingChildForName) return;
+            const val = document.getElementById('input-child-name').value.trim();
+            if (!val) {
+                showToast('이름을 입력해주세요.', '⚠️');
+                return;
+            }
+            state.children[editingChildForName].name = val;
+            saveState();
+            closeModal('modal-name');
+            renderApp();
+            showToast('이름이 변경되었습니다.', '✏️');
+        });
+
+        // Goals Management Modal
+        window.openGoalsModal = function(childKey) {
+            editingChildForGoals = childKey;
+            document.getElementById('modal-goals-title').textContent = state.children[childKey].name;
+            renderGoalListModal();
+            openModal('modal-goals');
+        };
+
+        function renderGoalListModal() {
+            const child = state.children[editingChildForGoals];
+            const container = document.getElementById('goal-list-container');
+            if (child.goals.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-sm text-warm-sub">등록된 목표가 없습니다.</div>`;
+                return;
+            }
+            container.innerHTML = child.goals.map((g, idx) => `
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-warm-bg border border-warm-border">
+                    <span class="text-lg w-8 text-center">${g.icon}</span>
+                    <input 
+                        type="text" 
+                        value="${g.name.replace(/"/g, '&quot;')}" 
+                        onchange="renameGoal('${g.id}', this.value)"
+                        class="flex-1 bg-transparent font-bold text-sm text-warm-text focus:outline-none focus:bg-white px-2 py-1 rounded-lg"
+                    >
+                    <button onclick="deleteGoal('${g.id}')" class="w-8 h-8 rounded-lg hover:bg-rose-100 text-rose-500 flex items-center justify-center transition" title="삭제">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('btn-add-goal').addEventListener('click', () => {
+            if (!editingChildForGoals) return;
+            const input = document.getElementById('input-new-goal');
+            const name = input.value.trim();
+            const icon = document.getElementById('select-goal-icon').value;
+            if (!name) {
+                showToast('목표 이름을 입력해주세요.', '⚠️');
+                return;
+            }
+            const id = 'g_' + Date.now();
+            state.children[editingChildForGoals].goals.push({ id, name, icon });
+            input.value = '';
+            saveState();
+            renderGoalListModal();
+            renderApp();
+            showToast('새 목표가 추가되었습니다!', '➕');
+        });
+
+        window.renameGoal = function(goalId, newName) {
+            const val = newName.trim();
+            if (!val) return;
+            const g = state.children[editingChildForGoals].goals.find(x => x.id === goalId);
+            if (g) {
+                g.name = val;
+                saveState();
+                renderApp();
+                showToast('목표 이름이 수정되었습니다.', '✏️');
+            }
+        };
+
+        window.deleteGoal = function(goalId) {
+            const child = state.children[editingChildForGoals];
+            child.goals = child.goals.filter(x => x.id !== goalId);
+            saveState();
+            renderGoalListModal();
+            renderApp();
+            showToast('목표가 삭제되었습니다.', '🗑️');
+        };
+
+        // Settings Modal
+        document.getElementById('btn-settings').addEventListener('click', () => {
+            const range = document.getElementById('input-threshold');
+            range.value = state.rewardThreshold;
+            document.getElementById('label-threshold').textContent = state.rewardThreshold + '%';
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            openModal('modal-settings');
+        });
+
+        document.getElementById('input-threshold').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            document.getElementById('label-threshold').textContent = val + '%';
+            state.rewardThreshold = val;
+            saveState();
+            renderApp();
+        });
+
+        // Export JSON
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `2027_겨울방학_공부기록_${formatDateKey(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('백업 파일을 다운로드했습니다.', '💾');
+        });
+
+        // Import JSON
+        document.getElementById('input-import').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const imported = JSON.parse(evt.target.result);
+                    if (imported && imported.children) {
+                        state = imported;
+                        saveState();
+                        renderApp();
+                        closeModal('modal-settings');
+                        showToast('데이터를 성공적으로 복원했습니다!', '🎉');
+                    } else {
+                        showToast('올바른 백업 파일이 아닙니다.', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('파일을 읽는 중 오류가 발생했습니다.', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // Reset Data
+        document.getElementById('btn-reset-prompt').addEventListener('click', () => {
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+        });
+        document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+            state = getDefaultState();
+            saveState();
+            renderApp();
+            closeModal('modal-settings');
+            showToast('모든 데이터가 초기화되었습니다.', '🔄');
+        });
+
+        // --- 8. Top-level Event Listeners ---
+        document.getElementById('tab-child1').addEventListener('click', (e) => {
+            if (e.target.closest('.edit-name-btn')) {
+                e.stopPropagation();
+                openNameModal('child1');
+                return;
+            }
+            state.activeTab = 'child1';
+            saveState();
+            renderApp();
+        });
+
+        document.getElementById('tab-child2').addEventListener('click', (e) => {
+            if (e.target.closest('.edit-name-btn')) {
+                e.stopPropagation();
+                openNameModal('child2');
+                return;
+            }
+            state.activeTab = 'child2';
+            saveState();
+            renderApp();
+        });
+
+        document.getElementById('tab-both').addEventListener('click', () => {
+            state.activeTab = 'both';
+            saveState();
+            renderApp();
+        });
+
+        document.getElementById('btn-today').addEventListener('click', () => {
+            state.activeWeekIdx = findWeekIndexByDate(getTodayKey());
+            saveState();
+            renderApp();
+            showToast('오늘 날짜가 있는 주차로 이동했어요!', '📅');
+        });
+
+        // Initial Render
+        renderApp();
+    </script>
+</body>
+</html>
