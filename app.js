@@ -27,7 +27,7 @@ const infoDialog = $('#infoDialog');
 let store = readStore();
 let currentLevel = 1;
 let currentLesson = 1;
-let currentView = 'speaking';
+let currentView = 'notes';
 let toastTimer;
 let recognition = null;
 
@@ -47,9 +47,13 @@ fillLevels(levelSelect); fillLevels(importLevel);
 levelSelect.value = '1'; importLevel.value = '1'; $('#lessonInput').value = '1'; $('#importLesson').value = '1';
 function updateLessonOptions() {
   const known=new Set();
+  Object.keys(studyNotes).forEach(key=>{
+    const match=key.match(/^L(\d+)-(\d+)$/);
+    if(match && Number(match[1])===Number(levelSelect.value)) known.add(Number(match[2]));
+  });
   Object.values(lessonSeeds).filter(l=>Number(l.level)===Number(levelSelect.value)).forEach(l=>known.add(Number(l.lesson)));
   Object.values(store.lessons).filter(l=>Number(l.level)===Number(levelSelect.value)).forEach(l=>known.add(Number(l.lesson)));
-  $('#lessonOptions').innerHTML=[...known].sort((a,b)=>a-b).map(n=>`<option value="${n}">저장된 레슨</option>`).join('');
+  $('#lessonOptions').innerHTML=[...known].sort((a,b)=>a-b).map(n=>`<option value="${n}">Lesson ${n}</option>`).join('');
 }
 updateLessonOptions();
 
@@ -73,6 +77,21 @@ function escapeSingle(s) { return String(s).replaceAll('\\','\\\\').replaceAll("
 function render() {
   const lesson=activeLesson();
   content.innerHTML='';
+  if(currentView==='notes') {
+    const note=studyNotes[lessonKey(currentLevel,currentLesson)];
+    $('#emptyState').classList.toggle('hidden',!!note);
+    $('#lessonTitle').classList.toggle('hidden',!note);
+    $('#playAll').classList.add('hidden');
+    $('#sectionEyebrow').textContent=`LEVEL ${String(currentLevel).padStart(2,'0')} · LESSON ${String(currentLesson).padStart(2,'0')}`;
+    $('#sectionTitle').textContent='학습 노트';
+    $('#lessonTitle').textContent=note ? `${note.title} · ${note.titleKo}` : '';
+    if(note) renderStudyNotes(note,content,speak,`L${currentLevel}-${currentLesson}`);
+    else $('#emptyState').innerHTML='이 번호의 학습 노트가 없습니다.<br>레슨 목록에서 다른 번호를 골라 주세요.';
+    $('#sentenceCount').textContent=(lesson?.sentences||[]).length;
+    $('#wordCount').textContent=(lesson?.words||[]).length;
+    $('#expressionCount').textContent=(lesson?.expressions||[]).length;
+    return;
+  }
   const savedView=currentView==='saved';
   $('#emptyState').classList.toggle('hidden',!!lesson||savedView);
   $('#lessonTitle').classList.toggle('hidden',!lesson||savedView);
@@ -157,13 +176,28 @@ function similarity(a,b){const rows=Array(b.length+1).fill(0).map((_,i)=>[i]);fo
 
 function loadSelection() {
   currentLevel=Number(levelSelect.value);currentLesson=Math.max(1,Number($('#lessonInput').value)||1);
-  currentView='speaking';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='speaking'));
+  currentView='notes';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view==='notes'));
   updateSource();render();
 }
+function availableLessons(level) {
+  return Object.keys(studyNotes).map(key=>key.match(/^L(\d+)-(\d+)$/))
+    .filter(match=>match && Number(match[1])===Number(level))
+    .map(match=>Number(match[2])).sort((a,b)=>a-b);
+}
+function moveLesson(direction) {
+  const lessons=availableLessons(currentLevel);
+  const next=direction>0 ? lessons.find(n=>n>currentLesson) : lessons.filter(n=>n<currentLesson).at(-1);
+  if(next===undefined){notify(direction>0?'마지막 레슨입니다.':'첫 레슨입니다.');return;}
+  $('#lessonInput').value=String(next);loadSelection();
+}
 $('#loadLesson').onclick=loadSelection;
-levelSelect.addEventListener('change',updateLessonOptions);
-$('#previousLesson').onclick=()=>{if(currentLesson<=1){notify('첫 레슨입니다.');return;}$('#lessonInput').value=String(--currentLesson);loadSelection();};
-$('#nextLesson').onclick=()=>{$('#lessonInput').value=String(++currentLesson);loadSelection();};
+levelSelect.addEventListener('change',()=>{
+  updateLessonOptions();
+  $('#lessonInput').value=String(availableLessons(levelSelect.value)[0]||1);
+  loadSelection();
+});
+$('#previousLesson').onclick=()=>moveLesson(-1);
+$('#nextLesson').onclick=()=>moveLesson(1);
 $('#lessonInput').addEventListener('keydown',e=>{if(e.key==='Enter')loadSelection();});
 document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{currentView=tab.dataset.view;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));render();});
 $('#playAll').onclick=()=>{const items=activeLesson()?.sentences||[];if(!items.length)return;speechSynthesis.cancel();items.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.en);u.lang='en-US';u.rate=.88;setTimeout(()=>speechSynthesis.speak(u),i*10);});};

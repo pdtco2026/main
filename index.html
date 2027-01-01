@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f4f6f3">
   <title>ITC 말하기 연습장</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="study.css">
 </head>
 <body>
   <section id="passwordGate" class="password-gate" aria-labelledby="gateTitle">
@@ -32,7 +33,7 @@
       <p class="hero-copy">교재 문장을 듣고, 말하고, 내 학습장에 모아 보세요.</p>
       <div class="lesson-picker">
         <label>레벨<select id="levelSelect" aria-label="레벨 선택"></select></label>
-        <label>레슨<input id="lessonInput" type="number" min="1" value="22" list="lessonOptions" inputmode="numeric" aria-label="레슨 번호"><datalist id="lessonOptions"></datalist></label>
+        <label>레슨<input id="lessonInput" type="number" min="1" max="60" value="1" list="lessonOptions" inputmode="numeric" aria-label="레슨 번호"><datalist id="lessonOptions"></datalist></label>
         <button id="loadLesson" class="load-button">열기</button>
       </div>
       <div class="lesson-arrows"><button id="previousLesson" type="button">‹ 이전 레슨</button><button id="nextLesson" type="button">다음 레슨 ›</button></div>
@@ -45,9 +46,10 @@
     </section>
 
     <nav class="tabs" aria-label="학습 항목">
-      <button class="tab active" data-view="speaking">말하기 <span id="sentenceCount">15</span></button>
-      <button class="tab" data-view="words">단어 <span id="wordCount">12</span></button>
-      <button class="tab" data-view="expressions">표현 <span id="expressionCount">6</span></button>
+      <button class="tab active" data-view="notes">학습 노트</button>
+      <button class="tab" data-view="speaking">말하기 <span id="sentenceCount">0</span></button>
+      <button class="tab" data-view="words">단어 <span id="wordCount">0</span></button>
+      <button class="tab" data-view="expressions">표현 <span id="expressionCount">0</span></button>
       <button class="tab" data-view="saved">저장함 <span id="savedTabCount">0</span></button>
     </nav>
 
@@ -75,6 +77,8 @@
   </dialog>
   <dialog id="infoDialog" class="dialog small-dialog"><form method="dialog" class="dialog-head"><h2>저장 안내</h2><button class="icon-button" aria-label="닫기">×</button></form><div class="dialog-body"><p>저장한 문장과 학습 표시 내용은 브라우저의 이 기기 저장 공간에 보관됩니다. 브라우저 데이터를 지우면 함께 삭제될 수 있어요.</p><button class="primary-button" id="exportData" type="button">내 학습 데이터 내보내기</button><a class="source-link" href="https://itcenglish.com/textbook/v2/?step_code=L6&amp;lesson_no=22" target="_blank" rel="noopener">ITC 교재 사이트 ↗</a></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="study-notes.js"></script>
+  <script src="study-ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

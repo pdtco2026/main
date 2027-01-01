@@ -1,0 +1,17 @@
+.note-section{display:grid;gap:10px;margin:8px 0 20px}
+.note-number{margin:0;color:var(--green);font-size:10px;font-weight:700;letter-spacing:1px}
+.note-heading{margin:0 0 3px;font-size:19px;letter-spacing:-.5px}
+.note-card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow)}
+.note-card-title,.note-example-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note-card-title strong,.note-card h4{font-size:16px;color:var(--green)}
+.note-card h4{margin:0 0 8px}
+.note-meaning{font-size:13px;color:var(--muted);flex:1}
+.note-listen{border:0;border-radius:9px;background:var(--mint);color:var(--green);padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.note-example,.note-story-text{font-size:15px;line-height:1.65;font-weight:600;margin:10px 0 3px;white-space:pre-wrap}
+.note-example-row .note-example{flex:1;margin:0}
+.note-translation,.note-explanation,.note-status{font-size:13px;line-height:1.65;color:var(--muted);margin:5px 0}
+.note-story-text{margin-bottom:10px}
+.note-practice{padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--mint)}
+.note-practice label{display:grid;gap:7px;font-size:13px;font-weight:700;margin-top:12px}
+.note-practice textarea{border:1px solid var(--line);border-radius:10px;background:white;padding:10px;font-family:inherit;font-size:14px;line-height:1.6;color:var(--ink)}
+.note-status{min-height:18px}
