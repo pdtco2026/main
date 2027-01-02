@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>치이카와 월드 — 사전 · 퀴즈 · 게임</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Jua"', '"Noto Sans KR"', 'sans-serif'],
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F0',
+                        cocoa: '#443A35',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF9F0;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(255, 228, 230, 0.7) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(224, 242, 254, 0.75) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(254, 249, 195, 0.7) 0%, transparent 50%);
+            min-height: 100vh;
+            color: #443A35;
+        }
+        .bubble-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.1), 0 8px 18px rgba(0, 0, 0, 0.06);
+        }
+        .bubble-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .bubble-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+        }
+        .card-glass {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 3px solid #ffffff;
+            box-shadow: 0 14px 34px rgba(120, 95, 100, 0.1);
+        }
+        .char-dict-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .char-dict-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 24px rgba(244, 114, 182, 0.18);
+        }
+        .nav-pill.active {
+            background: linear-gradient(135deg, #fb7185, #f472b6);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(244, 114, 182, 0.35);
+        }
+        .cat-pill.active {
+            background-color: #443A35;
+            color: #ffffff;
+        }
+        .game-char-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 4px solid transparent;
+        }
+        .game-char-card.selected-chiikawa {
+            border-color: #fb7185;
+            background-color: #fff1f2;
+            transform: translateY(-3px) scale(1.04);
+        }
+        .game-char-card.selected-hachiware {
+            border-color: #38bdf8;
+            background-color: #f0f9ff;
+            transform: translateY(-3px) scale(1.04);
+        }
+        .game-char-card.selected-usagi {
+            border-color: #facc15;
+            background-color: #fefce8;
+            transform: translateY(-3px) scale(1.04);
+        }
+        .option-btn {
+            transition: all 0.15s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-color: #f9a8d4;
+            background-color: #fff1f2;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.6s ease-in-out infinite;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+        #gameCanvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <a href="./" style="padding:12px 18px;color:#654589;text-decoration:none;font:600 14px sans-serif">← 메인 페이지</a>
+
+    <!-- ==========================================
+         Sticky Top Navigation Bar
+         ========================================== -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b-2 border-pink-100 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('dict')">
+                <span class="text-2xl">🌸</span>
+                <span class="font-display text-xl sm:text-2xl text-pink-500 tracking-wide">치이카와 월드</span>
+            </div>
+
+            <!-- Sound Toggle (Always visible on right on mobile too) -->
+            <button id="btn-sound" class="sm:order-3 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 shadow-sm text-xs sm:text-sm font-bold text-amber-700 flex items-center gap-1.5 transition active:scale-95">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-label">소리 ON</span>
+            </button>
+
+            <!-- Navigation Tabs -->
+            <nav class="w-full sm:w-auto sm:order-2 flex items-center justify-center gap-1.5 bg-pink-50/80 p-1 rounded-full border border-pink-100">
+                <button id="nav-dict" onclick="switchTab('dict')" class="nav-pill active flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-gray-600 transition whitespace-nowrap">
+                    📖 캐릭터 사전
+                </button>
+                <button id="nav-quiz" onclick="switchTab('quiz')" class="nav-pill flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-gray-600 transition whitespace-nowrap">
+                    ❓ 10문제 퀴즈
+                </button>
+                <button id="nav-game" onclick="switchTab('game')" class="nav-pill flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-gray-600 transition whitespace-nowrap">
+                    🍮 간식 받기 게임
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         Main Content Container
+         ========================================== -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-7">
+
+        <!-- ******************************************
+             [TAB 1] 캐릭터 사전 (12 Characters)
+             ****************************************** -->
+        <section id="tab-dict" class="space-y-5 animate-fade-up">
+            <!-- Hero Intro -->
+            <div class="card-glass rounded-[28px] p-5 sm:p-6 text-center space-y-2">
+                <h1 class="font-display text-2xl sm:text-3xl text-cocoa">
+                    <span class="text-pink-500">먼작귀</span> 캐릭터 대사전
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-500 font-medium">
+                    궁금한 친구를 클릭하면 성격, 말버릇, 자격증, 좋아하는 음식을 알려드려요! (총 12명)
+                </p>
+
+                <!-- Search & Category Filter -->
+                <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <div class="relative w-full sm:w-64">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+                        <input id="dict-search" type="text" placeholder="캐릭터 이름이나 특징 검색..." class="w-full pl-9 pr-4 py-2 rounded-full bg-cream border-2 border-pink-200 focus:outline-none focus:border-pink-400 text-sm font-medium">
+                    </div>
+                    <div id="dict-categories" class="flex flex-wrap items-center justify-center gap-1.5">
+                        <button data-cat="전체" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-pink-200 text-gray-600 transition">전체</button>
+                        <button data-cat="주인공 3인방" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-pink-200 text-gray-600 transition">주인공 3인방</button>
+                        <button data-cat="동료·친구" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-pink-200 text-gray-600 transition">동료·친구</button>
+                        <button data-cat="갑옷씨" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-pink-200 text-gray-600 transition">갑옷씨</button>
+                        <button data-cat="기타" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-pink-200 text-gray-600 transition">기타</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Cards Grid -->
+            <div id="dict-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                <!-- Populated by JS -->
+            </div>
+
+            <div id="dict-empty" class="hidden text-center py-12 text-gray-400 font-bold text-sm">
+                😢 검색 결과와 일치하는 캐릭터가 없어요.
+            </div>
+        </section>
+
+        <!-- ******************************************
+             [TAB 2] 10문제 퀴즈 챌린지
+             ****************************************** -->
+        <section id="tab-quiz" class="hidden max-w-xl mx-auto">
+            <!-- 2-1. Start Screen -->
+            <div id="quiz-screen-start" class="card-glass rounded-[32px] p-6 sm:p-8 text-center space-y-6 animate-fade-up">
+                <div class="flex items-end justify-center gap-2 sm:gap-4 pt-1 animate-float">
+                    <div id="quiz-hero-hachiware" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-sm"></div>
+                    <div id="quiz-hero-chiikawa" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md"></div>
+                    <div id="quiz-hero-usagi" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-sm"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="inline-block px-3.5 py-1 rounded-full bg-pink-100 text-pink-500 text-xs font-bold border border-pink-200">
+                        매 판 랜덤 10문제 출제! (총 15문제 은행)
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl text-cocoa leading-tight">
+                        <span class="text-pink-500">치이카와</span> 퀴즈<br>10문제 챌린지!
+                    </h1>
+                    <p class="text-sm text-gray-500 font-medium">
+                        사전에서 본 말버릇·자격증·무기·알바·간식을 맞혀보세요!
+                    </p>
+                </div>
+
+                <div class="inline-flex items-center gap-2 bg-amber-50 border-2 border-amber-200 px-5 py-2.5 rounded-2xl text-amber-700 font-bold text-base shadow-sm">
+                    <span class="text-xl">👑</span>
+                    <span>퀴즈 최고 점수: <strong id="quiz-best-start" class="text-amber-600 text-xl font-display">0</strong> / 100점</span>
+                </div>
+
+                <button id="btn-quiz-start" class="bubble-btn w-full py-4 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-display text-2xl tracking-wider border-2 border-white">
+                    퀴즈 시작하기
+                </button>
+            </div>
+
+            <!-- 2-2. Playing Screen -->
+            <div id="quiz-screen-play" class="card-glass rounded-[32px] p-5 sm:p-7 space-y-5 hidden">
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between text-sm font-bold">
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-600 border border-sky-200">
+                            문제 <span id="quiz-progress-text">1 / 10</span>
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-600 border border-pink-200">
+                            현재 점수: <span id="quiz-score">0</span>점
+                        </span>
+                    </div>
+                    <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-pink-400 to-amber-300 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/70 rounded-3xl p-4 sm:p-5 border-2 border-amber-100 flex flex-col sm:flex-row items-center gap-4">
+                    <div id="quiz-char-svg" class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-2xl p-1.5 border-2 border-amber-200 shadow-sm flex items-center justify-center"></div>
+                    <div class="text-center sm:text-left space-y-1 flex-1">
+                        <span id="quiz-category" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-600 border border-amber-200">카테고리</span>
+                        <h2 id="quiz-question" class="font-display text-xl sm:text-2xl text-gray-800 leading-snug">문제</h2>
+                    </div>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 border-2 space-y-1.5 animate-fade-up">
+                    <div class="flex items-center gap-2 font-display text-lg">
+                        <span id="quiz-fb-icon">🎉</span>
+                        <span id="quiz-fb-title">정답입니다!</span>
+                    </div>
+                    <p id="quiz-fb-desc" class="text-sm text-gray-700 leading-relaxed font-medium"></p>
+                </div>
+
+                <div class="pt-1 hidden" id="quiz-next-wrap">
+                    <button id="btn-quiz-next" class="bubble-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-400 text-white font-display text-xl tracking-wide border-2 border-white">
+                        다음 문제 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2-3. Result Screen -->
+            <div id="quiz-screen-result" class="card-glass rounded-[32px] p-6 sm:p-8 text-center space-y-5 hidden">
+                <div class="space-y-2">
+                    <div id="quiz-res-new-best" class="hidden inline-block px-3.5 py-1 rounded-full bg-amber-300 text-amber-900 text-xs font-extrabold animate-bounce shadow-sm">
+                        🎉 최고 기록 갱신! 🎉
+                    </div>
+                    <div id="quiz-res-emoji" class="text-5xl animate-float">🏆</div>
+                    <h2 id="quiz-res-title" class="font-display text-2xl sm:text-3xl text-pink-500">칭호</h2>
+                    <p id="quiz-res-desc" class="text-sm text-gray-500 font-medium">설명</p>
+                </div>
+
+                <div class="bg-pink-50 border-2 border-pink-200 rounded-3xl p-5 flex items-center justify-center gap-6">
+                    <div>
+                        <div class="text-xs font-bold text-pink-400 mb-0.5">최종 점수</div>
+                        <div class="font-display text-4xl text-pink-500"><span id="quiz-res-score">0</span><span class="text-xl text-pink-400"> / 100점</span></div>
+                    </div>
+                    <div class="w-px h-10 bg-pink-200"></div>
+                    <div>
+                        <div class="text-xs font-bold text-amber-500 mb-0.5">최고 기록</div>
+                        <div class="font-display text-3xl text-amber-600"><span id="quiz-res-best">0</span><span class="text-base">점</span></div>
+                    </div>
+                </div>
+
+                <div id="quiz-wrong-wrap" class="text-left space-y-2.5 hidden">
+                    <div class="flex items-center gap-1.5 font-display text-lg text-gray-700 px-1">
+                        <span>📝</span>
+                        <span>틀린 문제 오답 노트 (<span id="quiz-wrong-count" class="text-rose-500">0</span>개)</span>
+                    </div>
+                    <div id="quiz-wrong-list" class="max-h-60 overflow-y-auto space-y-2.5 pr-1"></div>
+                </div>
+
+                <div id="quiz-perfect-note" class="hidden bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-emerald-700 font-bold text-sm">
+                    🌟 틀린 문제가 하나도 없어요! 완벽한 만점입니다! 🌟
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button id="btn-quiz-retry" class="bubble-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-display text-xl tracking-wide border-2 border-white">
+                        다시 도전하기
+                    </button>
+                    <button id="btn-quiz-home" class="text-xs font-bold text-gray-500 hover:text-gray-700 underline underline-offset-4 px-2 py-1">
+                        처음 화면으로
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ******************************************
+             [TAB 3] 간식 받기 대작전 (Canvas Arcade)
+             ****************************************** -->
+        <section id="tab-game" class="hidden flex flex-col items-center">
+            <div id="game-wrapper" class="relative w-full max-w-[500px] h-[72vh] min-h-[540px] max-h-[720px] rounded-[32px] overflow-hidden shadow-2xl border-[6px] border-white bg-sky-100">
+                <canvas id="gameCanvas" class="block w-full h-full cursor-pointer"></canvas>
+
+                <!-- HUD -->
+                <div id="game-hud" class="absolute top-0 left-0 right-0 p-3 flex items-center justify-between pointer-events-none hidden z-10">
+                    <div class="flex flex-col gap-1">
+                        <div class="bg-white/90 px-3.5 py-1 rounded-2xl shadow-md border-2 border-pink-200 flex items-center gap-1.5">
+                            <span class="text-base">🍬</span>
+                            <span id="game-hud-score" class="text-xl text-pink-500 font-display">0</span>
+                        </div>
+                        <div id="game-hud-combo-wrap" class="bg-amber-100/95 px-2.5 py-0.5 rounded-xl border-2 border-amber-300 text-amber-600 text-xs font-bold shadow-sm transition-transform opacity-0 scale-75">
+                            🔥 <span id="game-hud-combo">0</span>콤보 (x<span id="game-hud-mult">1</span>)
+                        </div>
+                    </div>
+
+                    <div class="bg-white/90 px-3.5 py-1 rounded-2xl shadow-md border-2 border-sky-200 flex items-center gap-1.5">
+                        <span class="text-base">⏱️</span>
+                        <span id="game-hud-time" class="text-xl text-sky-600 font-display w-7 text-center">45</span>
+                    </div>
+
+                    <div id="game-hud-hearts" class="bg-white/90 px-2.5 py-1 rounded-2xl shadow-md border-2 border-rose-200 text-base">
+                        ❤️❤️❤️
+                    </div>
+                </div>
+
+                <!-- Start Overlay -->
+                <div id="game-screen-start" class="absolute inset-0 z-20 flex items-center justify-center p-4 bg-white/30 backdrop-blur-[2px]">
+                    <div class="card-glass rounded-[28px] p-5 w-full max-w-[390px] flex flex-col items-center text-center space-y-4">
+                        <div class="animate-float">
+                            <div class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-600 text-[11px] font-bold mb-1 border border-amber-200">
+                                미니 아케이드 (45초)
+                            </div>
+                            <h2 class="font-display text-3xl text-cocoa leading-tight">
+                                <span class="text-pink-500">간식 받기</span> 대작전!
+                            </h2>
+                        </div>
+
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-1 text-amber-600 text-sm font-bold flex items-center gap-1.5">
+                            <span>👑</span> 게임 최고 기록: <strong id="game-best-start" class="font-display text-lg">0</strong>점
+                        </div>
+
+                        <div class="w-full space-y-1.5">
+                            <p class="text-gray-600 text-xs font-bold">함께할 친구를 골라주세요!</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectGameChar('chiikawa')" id="gcard-chiikawa" class="game-char-card selected-chiikawa bg-white rounded-2xl p-2 flex flex-col items-center cursor-pointer shadow-sm">
+                                    <canvas id="gpreview-chiikawa" width="76" height="76" class="w-16 h-16"></canvas>
+                                    <span class="font-display text-sm text-gray-700 mt-0.5">치이카와</span>
+                                </button>
+                                <button type="button" onclick="selectGameChar('hachiware')" id="gcard-hachiware" class="game-char-card bg-white rounded-2xl p-2 flex flex-col items-center cursor-pointer shadow-sm">
+                                    <canvas id="gpreview-hachiware" width="76" height="76" class="w-16 h-16"></canvas>
+                                    <span class="font-display text-sm text-gray-700 mt-0.5">하치와레</span>
+                                </button>
+                                <button type="button" onclick="selectGameChar('usagi')" id="gcard-usagi" class="game-char-card bg-white rounded-2xl p-2 flex flex-col items-center cursor-pointer shadow-sm">
+                                    <canvas id="gpreview-usagi" width="76" height="76" class="w-16 h-16"></canvas>
+                                    <span class="font-display text-sm text-gray-700 mt-0.5">우사기</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="w-full bg-sky-50/90 rounded-2xl p-2.5 border-2 border-sky-100 text-xs text-gray-600 space-y-1">
+                            <div class="flex justify-center gap-2.5 flex-wrap font-bold">
+                                <span>🍮 푸딩 +10</span>
+                                <span>🍜 라멘 +20</span>
+                                <span>⭐ 별사탕 +30</span>
+                            </div>
+                            <div class="text-purple-600 font-bold">👾 보라색 먼지는 피해요! (하트 -1)</div>
+                            <div class="text-gray-400">조작: ←/→ · A/D · 마우스 · 손가락 드래그</div>
+                        </div>
+
+                        <button id="btn-game-start" class="bubble-btn w-full py-3 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-display text-2xl tracking-wider border-2 border-white">
+                            게임 시작!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pause Overlay (when switching tabs back) -->
+                <div id="game-screen-pause" class="absolute inset-0 z-20 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-[2px]">
+                    <div class="card-glass rounded-[28px] p-6 w-full max-w-[300px] text-center space-y-4">
+                        <div class="text-4xl">⏸️</div>
+                        <h3 class="font-display text-2xl text-cocoa">일시정지됨</h3>
+                        <p class="text-xs text-gray-500 font-medium">다른 탭을 보는 동안 게임이 멈춰있었어요.</p>
+                        <div class="flex gap-2">
+                            <button id="btn-game-resume" class="bubble-btn flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-display text-lg">계속하기</button>
+                            <button id="btn-game-quit" class="bubble-btn flex-1 py-2.5 rounded-xl bg-gray-200 text-gray-700 font-display text-lg">그만하기</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Overlay -->
+                <div id="game-screen-result" class="absolute inset-0 z-20 hidden items-center justify-center p-4 bg-white/35 backdrop-blur-[3px]">
+                    <div class="card-glass rounded-[28px] p-5 w-full max-w-[360px] flex flex-col items-center text-center space-y-3.5">
+                        <div id="game-res-badge" class="hidden px-3 py-1 rounded-full bg-amber-300 text-amber-900 text-xs font-bold animate-bounce shadow-sm">
+                            🎉 최고 기록 갱신! 🎉
+                        </div>
+                        <h2 class="font-display text-3xl text-cocoa">수고했어요!</h2>
+                        <canvas id="gpreview-result" width="100" height="100" class="w-24 h-24"></canvas>
+
+                        <div class="w-full grid grid-cols-2 gap-2 text-center">
+                            <div class="col-span-2 bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5">
+                                <div class="text-xs font-bold text-pink-400">획득 점수</div>
+                                <div id="game-res-score" class="font-display text-4xl text-pink-500">0</div>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2">
+                                <div class="text-xs font-bold text-amber-500">최고 점수</div>
+                                <div id="game-res-best" class="font-display text-2xl text-amber-600">0</div>
+                            </div>
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2">
+                                <div class="text-xs font-bold text-sky-500">최대 콤보</div>
+                                <div id="game-res-combo" class="font-display text-2xl text-sky-600">0</div>
+                            </div>
+                            <div class="col-span-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-1.5 text-sm font-bold text-emerald-600">
+                                잡은 간식: <span id="game-res-count">0</span>개 🍰
+                            </div>
+                        </div>
+
+                        <div class="w-full flex gap-2 pt-1">
+                            <button id="btn-game-change" class="bubble-btn flex-1 py-2.5 rounded-2xl bg-sky-400 text-white font-display text-lg border-2 border-white">
+                                캐릭터 변경
+                            </button>
+                            <button id="btn-game-retry" class="bubble-btn flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-display text-lg border-2 border-white">
+                                다시 하기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         Character Detail Modal (for Dict Tab)
+         ========================================== -->
+    <div id="dict-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="bg-white rounded-[32px] max-w-md w-full p-5 sm:p-6 shadow-2xl border-4 border-pink-100 relative max-h-[90vh] overflow-y-auto space-y-4 animate-fade-up">
+            <button id="btn-close-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold transition">
+                ✕
+            </button>
+            <div id="dict-modal-body">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 text-center text-xs text-gray-400 font-medium">
+        치이카와(먼작귀) 월드 · 퀴즈와 게임의 최고 점수는 브라우저에 자동 저장됩니다 🌸
+    </footer>
+
+    <script>
+        // ==========================================
+        // 0. Global Audio Manager (Web Audio API)
+        // ==========================================
+        const Sound = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            tone(freq, type, dur, vol = 0.12, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + dur);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + dur);
+            },
+            click() { this.init(); this.tone(660, 'sine', 0.08, 0.07, 820); },
+            correct() {
+                this.init();
+                this.tone(587.33, 'sine', 0.12, 0.13);
+                setTimeout(() => this.tone(880, 'triangle', 0.22, 0.14), 90);
+            },
+            wrong() {
+                this.init();
+                this.tone(240, 'sawtooth', 0.18, 0.08, 170);
+                setTimeout(() => this.tone(180, 'sawtooth', 0.22, 0.07, 130), 100);
+            },
+            finish() {
+                this.init();
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.2, 0.12), i * 90));
+            },
+            catchSnack(isStar = false) {
+                this.init();
+                if (isStar) {
+                    this.tone(784, 'sine', 0.12, 0.12, 1046);
+                    setTimeout(() => this.tone(1046, 'triangle', 0.18, 0.14, 1568), 70);
+                } else {
+                    this.tone(587, 'sine', 0.1, 0.12, 880);
+                    setTimeout(() => this.tone(880, 'sine', 0.12, 0.1), 50);
+                }
+            },
+            comboBonus() {
+                this.init();
+                [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.15, 0.12), i * 55));
+            },
+            hitDust() {
+                this.init();
+                this.tone(220, 'sawtooth', 0.18, 0.1, 90);
+                setTimeout(() => this.tone(150, 'square', 0.2, 0.08, 70), 60);
+            },
+            gameOver() {
+                this.init();
+                [523, 493, 440, 392, 349].forEach((f, i) => setTimeout(() => this.tone(f, 'sine', 0.2, 0.1), i * 95));
+            }
+        };
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            Sound.muted = !Sound.muted;
+            document.getElementById('sound-icon').textContent = Sound.muted ? '🔇' : '🔊';
+            document.getElementById('sound-label').textContent = Sound.muted ? '소리 OFF' : '소리 ON';
+        });
+
+        // ==========================================
+        // 1. Custom SVG Library (12 Characters)
+        // ==========================================
+        const SVGS = {
+            chiikawa: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="26" cy="28" r="11" fill="#fff" stroke="#3f3430" stroke-width="3.5"/><circle cx="26" cy="28" r="4.5" fill="#ffd1dc"/><circle cx="74" cy="28" r="11" fill="#fff" stroke="#3f3430" stroke-width="3.5"/><circle cx="74" cy="28" r="4.5" fill="#ffd1dc"/><ellipse cx="50" cy="56" rx="35" ry="32" fill="#fff" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="31" cy="59" rx="7" ry="4.5" fill="#fda4af" opacity="0.65"/><ellipse cx="69" cy="59" rx="7" ry="4.5" fill="#fda4af" opacity="0.65"/><circle cx="37" cy="50" r="4.8" fill="#3f3430"/><circle cx="35.5" cy="48.5" r="1.8" fill="#fff"/><circle cx="63" cy="50" r="4.8" fill="#3f3430"/><circle cx="61.5" cy="48.5" r="1.8" fill="#fff"/><path d="M44 60 Q47 64 50 60 Q53 64 56 60" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            hachiware: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M22 36 L26 10 L44 26 Z" fill="#60a5fa" stroke="#3f3430" stroke-width="3.5" stroke-linejoin="round"/><path d="M78 36 L74 10 L56 26 Z" fill="#60a5fa" stroke="#3f3430" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="34" ry="31" fill="#fff" stroke="#3f3430" stroke-width="3.5"/><path d="M18 46 Q35 44 50 32 Q65 44 82 46 Q78 26 50 26 Q22 26 18 46 Z" fill="#60a5fa" stroke="#3f3430" stroke-width="3" stroke-linejoin="round"/><ellipse cx="31" cy="60" rx="6.5" ry="4" fill="#fbcfe8"/><ellipse cx="69" cy="60" rx="6.5" ry="4" fill="#fbcfe8"/><circle cx="37" cy="52" r="4.5" fill="#3f3430"/><circle cx="35.5" cy="50.5" r="1.7" fill="#fff"/><circle cx="63" cy="52" r="4.5" fill="#3f3430"/><circle cx="61.5" cy="50.5" r="1.7" fill="#fff"/><path d="M44 62 Q47 66 50 62 Q53 66 56 62" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            usagi: `<svg viewBox="0 0 100 100" class="w-full h-full"><ellipse cx="38" cy="24" rx="8.5" ry="19" transform="rotate(-8 38 24)" fill="#fef08a" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="38" cy="24" rx="4" ry="11" transform="rotate(-8 38 24)" fill="#fbcfe8"/><ellipse cx="62" cy="24" rx="8.5" ry="19" transform="rotate(8 62 24)" fill="#fef08a" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="62" cy="24" rx="4" ry="11" transform="rotate(8 62 24)" fill="#fbcfe8"/><ellipse cx="50" cy="60" rx="34" ry="30" fill="#fef08a" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="31" cy="62" rx="6.5" ry="4" fill="#fbcfe8"/><ellipse cx="69" cy="62" rx="6.5" ry="4" fill="#fbcfe8"/><circle cx="37" cy="54" r="4.5" fill="#3f3430"/><circle cx="35.5" cy="52.5" r="1.7" fill="#fff"/><circle cx="63" cy="54" r="4.5" fill="#3f3430"/><circle cx="61.5" cy="52.5" r="1.7" fill="#fff"/><path d="M44 64 Q47 68 50 64 Q53 68 56 64" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            momonga: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M18 38 C5 20 12 8 28 18 Z" fill="#94a3b8" stroke="#3f3430" stroke-width="3.2"/><path d="M82 38 C95 20 88 8 72 18 Z" fill="#94a3b8" stroke="#3f3430" stroke-width="3.2"/><ellipse cx="50" cy="56" rx="34" ry="31" fill="#fff" stroke="#3f3430" stroke-width="3.5"/><path d="M22 38 Q50 22 78 38 Q60 32 50 40 Q40 32 22 38 Z" fill="#cbd5e1"/><circle cx="36" cy="52" r="5.5" fill="#3f3430"/><circle cx="34.5" cy="50" r="2.2" fill="#fff"/><circle cx="64" cy="52" r="5.5" fill="#3f3430"/><circle cx="62.5" cy="50" r="2.2" fill="#fff"/><ellipse cx="28" cy="61" rx="6" ry="3.5" fill="#fbcfe8"/><ellipse cx="72" cy="61" rx="6" ry="3.5" fill="#fbcfe8"/><path d="M45 62 Q50 67 55 62" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            kurimanju: `<svg viewBox="0 0 100 100" class="w-full h-full"><ellipse cx="50" cy="56" rx="36" ry="32" fill="#fef3c7" stroke="#3f3430" stroke-width="3.5"/><path d="M16 48 Q50 18 84 48 Q75 24 50 24 Q25 24 16 48 Z" fill="#b45309" stroke="#3f3430" stroke-width="3"/><circle cx="37" cy="55" r="4.5" fill="#3f3430"/><circle cx="63" cy="55" r="4.5" fill="#3f3430"/><ellipse cx="28" cy="62" rx="6" ry="3.5" fill="#fda4af" opacity="0.5"/><ellipse cx="72" cy="62" rx="6" ry="3.5" fill="#fda4af" opacity="0.5"/><path d="M44 65 Q50 68 56 65" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            rakko: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="24" cy="34" r="10" fill="#a8a29e" stroke="#3f3430" stroke-width="3.5"/><circle cx="76" cy="34" r="10" fill="#a8a29e" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="50" cy="56" rx="34" ry="30" fill="#f5f5f4" stroke="#3f3430" stroke-width="3.5"/><path d="M26 42 L34 50 M34 42 L26 50" stroke="#78716c" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="54" r="4.2" fill="#3f3430"/><circle cx="62" cy="54" r="4.2" fill="#3f3430"/><path d="M44 65 Q50 62 56 65" fill="none" stroke="#3f3430" stroke-width="2.8" stroke-linecap="round"/><path d="M22 76 Q50 92 78 76 L72 90 Q50 96 28 90 Z" fill="#dc2626" stroke="#3f3430" stroke-width="3"/></svg>`,
+            shisa: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="24" cy="36" r="10" fill="#fb923c" stroke="#3f3430" stroke-width="3.2"/><circle cx="76" cy="36" r="10" fill="#fb923c" stroke="#3f3430" stroke-width="3.2"/><ellipse cx="50" cy="56" rx="34" ry="30" fill="#fed7aa" stroke="#3f3430" stroke-width="3.5"/><path d="M22 38 Q30 22 40 34 Q50 18 60 34 Q70 22 78 38" fill="#fb923c" stroke="#3f3430" stroke-width="3"/><path d="M32 46 Q38 42 44 46" fill="none" stroke="#3f3430" stroke-width="3" stroke-linecap="round"/><path d="M56 46 Q62 42 68 46" fill="none" stroke="#3f3430" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="55" r="4.2" fill="#3f3430"/><circle cx="62" cy="55" r="4.2" fill="#3f3430"/><path d="M44 65 Q50 70 56 65" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            kani: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M22 34 L14 14 L32 24 Z" fill="#f9a8d4" stroke="#3f3430" stroke-width="3"/><path d="M78 34 L86 14 L68 24 Z" fill="#f9a8d4" stroke="#3f3430" stroke-width="3"/><ellipse cx="50" cy="56" rx="34" ry="31" fill="#fce7f3" stroke="#3f3430" stroke-width="3.5"/><path d="M34 30 Q40 20 50 28 Q60 20 66 30" fill="#f472b6" stroke="#3f3430" stroke-width="2.5"/><circle cx="37" cy="54" r="4.3" fill="#3f3430"/><circle cx="63" cy="54" r="4.3" fill="#3f3430"/><ellipse cx="28" cy="62" rx="6" ry="3.5" fill="#f9a8d4"/><ellipse cx="72" cy="62" rx="6" ry="3.5" fill="#f9a8d4"/><path d="M44 64 Q50 68 56 64" fill="none" stroke="#3f3430" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+            armor_labor: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="20" width="60" height="62" rx="22" fill="#cbd5e1" stroke="#3f3430" stroke-width="3.5"/><rect x="28" y="42" width="44" height="14" rx="6" fill="#334155" stroke="#3f3430" stroke-width="3"/><line x1="36" y1="49" x2="64" y2="49" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M35 20 L65 20 L50 8 Z" fill="#94a3b8" stroke="#3f3430" stroke-width="3"/><rect x="38" y="66" width="24" height="10" rx="4" fill="#fef08a" stroke="#3f3430" stroke-width="2.5"/></svg>`,
+            armor_pochette: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="20" width="60" height="62" rx="22" fill="#e2e8f0" stroke="#3f3430" stroke-width="3.5"/><rect x="28" y="42" width="44" height="14" rx="6" fill="#475569" stroke="#3f3430" stroke-width="3"/><line x1="25" y1="70" x2="75" y2="70" stroke="#f472b6" stroke-width="4"/><circle cx="50" cy="74" r="10" fill="#fbcfe8" stroke="#3f3430" stroke-width="3"/><circle cx="50" cy="74" r="3" fill="#fff"/></svg>`,
+            armor_ramen: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="24" width="60" height="58" rx="22" fill="#d6d3d1" stroke="#3f3430" stroke-width="3.5"/><path d="M22 30 Q50 18 78 30" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/><rect x="28" y="44" width="44" height="14" rx="6" fill="#292524" stroke="#3f3430" stroke-width="3"/><path d="M34 72 Q50 68 66 72" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/></svg>`,
+            anoko: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M22 38 L14 14 L38 26 Z" fill="#fef3c7" stroke="#3f3430" stroke-width="3.5"/><path d="M78 38 L86 14 L62 26 Z" fill="#fef3c7" stroke="#3f3430" stroke-width="3.5"/><ellipse cx="50" cy="56" rx="35" ry="31" fill="#fde68a" stroke="#3f3430" stroke-width="3.5"/><circle cx="36" cy="50" r="5" fill="#3f3430"/><circle cx="64" cy="50" r="5" fill="#3f3430"/><circle cx="34.5" cy="48.5" r="1.8" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.8" fill="#fff"/><path d="M36 66 Q50 58 64 66 Q50 76 36 66 Z" fill="#fb7185" stroke="#3f3430" stroke-width="2.5"/></svg>`
+        };
+
+        // ==========================================
+        // 2. Dictionary Data (12 Characters)
+        // ==========================================
+        const CHARACTERS = [
+            {
+                id: 'chiikawa', name: '치이카와', en: 'Chiikawa (ちいかわ)', cat: '주인공 3인방', color: 'bg-pink-50 border-pink-200',
+                species: '작고 귀여운 생명체 / 소심하고 다정함',
+                quote: '"와…!", "에…", "응…"',
+                likes: '친구들, 맛있는 간식, 무슈끄르 하우스',
+                gear: '분홍색 사스마타 / 제초 검정 5급 도전 중',
+                summary: '울보지만 친구를 지키기 위해 용기를 내는 착한 주인공. 뽑기 이벤트로 당첨된 무슈끄르 하우스에 살고 있어요.'
+            },
+            {
+                id: 'hachiware', name: '하치와레', en: 'Hachiware (ハチワレ)', cat: '주인공 3인방', color: 'bg-sky-50 border-sky-200',
+                species: '고양이(팔자무늬) / 밝고 긍정적임',
+                quote: '"어떻게든 될 거야~!"',
+                likes: '차르메라 라멘, 기타 연주, 카메라',
+                gear: '파란색 사스마타 / 제초 검정 5급 합격',
+                summary: '삼인방 중 가장 말을 잘하고 다정한 친구. 동굴에 살지만 항상 씩씩하고 친구들에게 맛있는 요리를 해줘요.'
+            },
+            {
+                id: 'usagi', name: '우사기', en: 'Usagi (うさぎ)', cat: '주인공 3인방', color: 'bg-amber-50 border-amber-200',
+                species: '토끼 / 자유분방하고 텐션 높음',
+                quote: '"야하~!", "우라~!", "하아?"',
+                likes: '피자만두, 간식, 장난치기',
+                gear: '폭죽 달린 막대기 / 제초 검정 3급 보유',
+                summary: '언제나 엉뚱하지만 위기 순간에 엄청난 센스를 발휘하는 능력자. 사실 제초 검정 3급을 딴 엘리트예요!'
+            },
+            {
+                id: 'momonga', name: '모몽가', en: 'Momonga (モモンガ)', cat: '동료·친구', color: 'bg-slate-50 border-slate-200',
+                species: '하늘다람쥐 / 애교 많고 욕심쟁이',
+                quote: '"나를 귀여워해 줘!"',
+                likes: '맛있는 음식, 귀여움 받기',
+                gear: '귀여운 척하기 기술',
+                summary: '귀여운 외모를 앞세워 떼를 쓰거나 남의 음식을 탐내는 장난꾸러기 캐릭터예요.'
+            },
+            {
+                id: 'kurimanju', name: '쿠리만쥬', en: 'Kurimanju (くりまんじゅう)', cat: '동료·친구', color: 'bg-orange-50 border-orange-200',
+                species: '벌꿀오소리 / 어른스럽고 느긋함',
+                quote: '"하아~!" (마신 뒤)',
+                likes: '시원한 음료, 맛있는 안주',
+                gear: '안주 레시피 지식',
+                summary: '맛있는 안주와 음료를 즐길 줄 아는 멋쟁이 선배. 말수는 적지만 후배들에게 맛있는 걸 나눠줘요.'
+            },
+            {
+                id: 'rakko', name: '랏코', en: 'Rakko (ラッコ)', cat: '동료·친구', color: 'bg-stone-50 border-stone-200',
+                species: '해달 / 진중하고 든든함',
+                quote: '"토벌은 실전이다."',
+                likes: '딸기 파르페, 달콤한 디저트',
+                gear: '대검, 빨간 망토 / 토벌 랭킹 1위',
+                summary: '치이카와와 하치와레가 동경하는 최강 토벌러! 하지만 속으로는 달콤한 디저트를 엄청 좋아해요.'
+            },
+            {
+                id: 'shisa', name: '시사', en: 'Shisa (シーサー)', cat: '동료·친구', color: 'bg-orange-50 border-orange-200',
+                species: '시사(전설의 사자) / 성실하고 예의 바름',
+                quote: '"로우(라멘) 최고예요!"',
+                likes: '라멘 장인님, 오키나와 간식',
+                gear: '슈퍼 아르바이터 자격증',
+                summary: '어려운 슈퍼 아르바이터 시험에 합격해 라멘 가게 「로우」에서 성실하게 일하는 노력파 캐릭터예요.'
+            },
+            {
+                id: 'kani', name: '고부루하니(카니)', en: 'Furuhonya / Kani (古本屋)', cat: '동료·친구', color: 'bg-pink-50 border-pink-200',
+                species: '헌책방 주인 / 상냥하고 친절함',
+                quote: '"어서 오세요~"',
+                likes: '책, 모몽가 챙겨주기',
+                gear: '게(카니) 머리띠',
+                summary: '헌책방을 운영하는 다정한 친구. 장난꾸러기 모몽가의 투정을 다 받아주는 넓은 마음씨를 가졌어요.'
+            },
+            {
+                id: 'armor_labor', name: '노동 갑옷씨', en: 'Labor Yoroi-san (労働の鎧さん)', cat: '갑옷씨', color: 'bg-slate-50 border-slate-200',
+                species: '갑옷씨 / 꼼꼼하고 현실적임',
+                quote: '"오늘 일당입니다~"',
+                likes: '성실한 아르바이터들',
+                gear: '일거리 배분 게시판',
+                summary: '제초나 토벌 같은 아르바이트를 연결해 주고 보수를 챙겨주는 든든한 관리자예요.'
+            },
+            {
+                id: 'armor_pochette', name: '포셰트 갑옷씨', en: 'Pochette Yoroi-san (ポシェットの鎧さん)', cat: '갑옷씨', color: 'bg-pink-50 border-pink-200',
+                species: '갑옷씨 / 다정하고 손재주 좋음',
+                quote: '"새 포셰트 만들어 왔어!"',
+                likes: '바느질, 귀여운 소품 만들기',
+                gear: '곰돌이 포셰트, 잠옷 제작 도구',
+                summary: '치이카와 친구들이 좋아하는 포셰트와 잠옷을 직접 만들어주는 마음 따뜻한 디자이너 갑옷씨예요.'
+            },
+            {
+                id: 'armor_ramen', name: '라멘 갑옷씨', en: 'Ramen Yoroi-san (ラーメンの鎧さん)', cat: '갑옷씨', color: 'bg-stone-50 border-stone-200',
+                species: '갑옷씨 / 과묵하지만 친절함',
+                quote: '"마늘 넣으실래요?"',
+                likes: '라멘 가게 「로우」 운영',
+                gear: '라멘 국자, 두건',
+                summary: '인기 라멘 가게 「로우」의 주인이자 시사의 스승님. 맛있는 라멘과 친절한 배려가 매력이에요.'
+            },
+            {
+                id: 'anoko', name: '아노코', en: 'Anoko (あのこ)', cat: '기타', color: 'bg-amber-50 border-amber-200',
+                species: '신비한 거대 생명체 / 호기심 많음',
+                quote: '"……!"',
+                likes: '강한 몸으로 뛰어놀기',
+                gear: '엄청난 힘과 스피드',
+                summary: '과거와 관련이 있는 듯한 신비한 대형 캐릭터. 귀엽게 웃지만 엄청난 힘을 지닌 비밀스러운 존재예요.'
+            }
+        ];
+
+        let dictCategory = '전체';
+        let dictQuery = '';
+
+        function renderDictionary() {
+            const grid = document.getElementById('dict-grid');
+            const empty = document.getElementById('dict-empty');
+            const q = dictQuery.trim().toLowerCase();
+
+            const filtered = CHARACTERS.filter(c => {
+                const matchCat = dictCategory === '전체' || c.cat === dictCategory;
+                const matchQ = !q ||
+                    c.name.toLowerCase().includes(q) ||
+                    c.en.toLowerCase().includes(q) ||
+                    c.summary.toLowerCase().includes(q) ||
+                    c.likes.toLowerCase().includes(q) ||
+                    c.quote.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(c => `
+                <button type="button" onclick="openDictModal('${c.id}')" class="char-dict-card card-glass ${c.color} rounded-[26px] p-3.5 sm:p-4 flex flex-col items-center text-center cursor-pointer border-2">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 mb-2 drop-shadow-sm">
+                        ${SVGS[c.id]}
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-gray-500 border border-gray-100 mb-1">${c.cat}</span>
+                    <div class="font-display text-lg sm:text-xl text-cocoa">${c.name}</div>
+                    <div class="text-[11px] text-gray-400 truncate max-w-full">${c.quote}</div>
+                </button>
+            `).join('');
+        }
+
+        window.openDictModal = function(id) {
+            Sound.click();
+            const c = CHARACTERS.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('dict-modal-body').innerHTML = `
+                <div class="flex flex-col items-center text-center space-y-2 pb-2 border-b border-pink-100">
+                    <div class="w-28 h-28 bg-cream rounded-3xl p-2 border-2 border-pink-200 shadow-inner">${SVGS[c.id]}</div>
+                    <span class="text-xs font-bold px-3 py-0.5 rounded-full bg-pink-100 text-pink-600">${c.cat}</span>
+                    <h2 class="font-display text-3xl text-cocoa">${c.name}</h2>
+                    <p class="text-xs font-medium text-gray-400">${c.en}</p>
+                </div>
+                <div class="space-y-2.5 text-sm pt-2">
+                    <div class="bg-cream rounded-2xl p-3 border border-amber-100">
+                        <div class="text-[11px] font-bold text-amber-600 mb-0.5">종족 / 성격</div>
+                        <div class="font-bold text-cocoa">${c.species}</div>
+                    </div>
+                    <div class="bg-pink-50/70 rounded-2xl p-3 border border-pink-100">
+                        <div class="text-[11px] font-bold text-pink-500 mb-0.5">말버릇 / 대사</div>
+                        <div class="font-bold text-cocoa">${c.quote}</div>
+                    </div>
+                    <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-100">
+                        <div class="text-[11px] font-bold text-sky-600 mb-0.5">좋아하는 음식 / 취미</div>
+                        <div class="font-bold text-cocoa">${c.likes}</div>
+                    </div>
+                    <div class="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-100">
+                        <div class="text-[11px] font-bold text-emerald-600 mb-0.5">자격증 / 무기 / 도구</div>
+                        <div class="font-bold text-cocoa">${c.gear}</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3 border-2 border-dashed border-pink-200">
+                        <div class="text-[11px] font-bold text-gray-400 mb-1">핵심 특징</div>
+                        <p class="text-gray-600 font-medium leading-relaxed">${c.summary}</p>
+                    </div>
+                </div>
+            `;
+            const modal = document.getElementById('dict-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            const modal = document.getElementById('dict-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+        document.getElementById('dict-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'dict-modal') {
+                e.currentTarget.classList.add('hidden');
+                e.currentTarget.classList.remove('flex');
+            }
+        });
+        document.getElementById('dict-search').addEventListener('input', (e) => {
+            dictQuery = e.target.value;
+            renderDictionary();
+        });
+        document.querySelectorAll('#dict-categories .cat-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                Sound.click();
+                document.querySelectorAll('#dict-categories .cat-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                dictCategory = btn.getAttribute('data-cat');
+                renderDictionary();
+            });
+        });
+
+        // ==========================================
+        // 3. Quiz Logic (15 Question Bank -> Random 10)
+        // ==========================================
+        const QUESTION_BANK = [
+            { char: 'chiikawa', category: '말버릇·특징', q: '치이카와가 울거나 감정을 표현할 때 자주 내는 소리는?', options: ['"와…!"', '"야하~!"', '"하아~!"', '"이이이~!"'], answer: '"와…!"', exp: '치이카와는 말을 길게 하지 않고 "와…!", "에…", "응…" 같은 짧은 의성어로 감정을 표현합니다.' },
+            { char: 'hachiware', category: '친구 관계', q: '밝고 긍정적이며 말을 잘 하는 파란 고양이 캐릭터는?', options: ['하치와레', '모몽가', '시사', '랏코'], answer: '하치와레', exp: '하치와레는 삼인방 중 가장 말이 많고 다정한 친구로, 동굴에 살고 있습니다.' },
+            { char: 'usagi', category: '말버릇·특징', q: '우사기의 대표적인 기합 소리이자 말버릇으로 알맞은 것은?', options: ['"야하~!" / "우라~!"', '"맛있다…!"', '"잘 먹겠습니다~"', '"도와줘…!"'], answer: '"야하~!" / "우라~!"', exp: '우사기는 항상 텐션이 높고 자유분방하며 "야하~!", "우라~!" 소리를 냅니다.' },
+            { char: 'hachiware', category: '자격증', q: '하치와레가 먼저 합격하고 치이카와도 도전하는 자격증은?', options: ['제초 검정 5급', '요리 검정 3급', '토벌 면허 1급', '운전 면허 2급'], answer: '제초 검정 5급', exp: '제초 검정 5급에 합격하면 잡초 뽑기 알바의 보수가 올라갑니다.' },
+            { char: 'chiikawa', category: '무기·도구', q: '치이카와와 하치와레가 토벌에 나갈 때 사용하는 무기 이름은?', options: ['사스마타(갈고리 창)', '광선검', '부메랑', '대나무 활'], answer: '사스마타(갈고리 창)', exp: '치이카와는 분홍색, 하치와레는 파란색 사스마타를 들고 토벌에 나갑니다.' },
+            { char: 'shisa', category: '알바·노동', q: '슈퍼 아르바이터 자격증을 따서 라멘 가게 「로우」에서 일하는 캐릭터는?', options: ['시사', '쿠리만쥬', '모몽가', '우사기'], answer: '시사', exp: '시사는 어려운 슈퍼 아르바이터 시험에 합격해 라멘 장인의 밑에서 열심히 일합니다.' },
+            { char: 'kurimanju', category: '좋아하는 음식', q: '맛있는 안주와 음료를 즐긴 뒤 "하아~!" 하고 내쉬는 캐릭터는?', options: ['쿠리만쥬', '랏코', '치이카와', '하치와레'], answer: '쿠리만쥬', exp: '쿠리만쥬는 어른스러운 선배 캐릭터로, 맛있는 걸 먹을 때마다 "하아~!" 소리를 냅니다.' },
+            { char: 'momonga', category: '성격·특징', q: '항상 "나를 귀여워해 줘!"라며 떼를 쓰는 하늘다람쥐 캐릭터는?', options: ['모몽가', '하치와레', '시사', '우사기'], answer: '모몽가', exp: '모몽가는 귀여운 외모를 앞세워 떼를 쓰거나 남의 음식을 탐내는 장난꾸러기입니다.' },
+            { char: 'chiikawa', category: '집·주거', q: '치이카와가 뽑기로 당첨되어 살게 된 귀여운 집의 이름은?', options: ['무슈끄르 하우스', '동굴 하우스', '버섯 텐트', '구름 성'], answer: '무슈끄르 하우스', exp: '치이카와는 과자 포장지 응모 이벤트로 당첨된 무슈끄르 하우스에 살고 있습니다.' },
+            { char: 'hachiware', category: '집·주거', q: '치이카와 친구들이 모여 요리를 하기도 하는 하치와레의 집은?', options: ['동굴', '나무 위 오두막', '지하철 역', '바닷가 텐트'], answer: '동굴', exp: '하치와레는 소박한 동굴에 살면서도 늘 밝게 지내며 친구들을 초대해 요리를 해줍니다.' },
+            { char: 'usagi', category: '자격증', q: '우사기가 사실은 훨씬 먼저 따 두었던 자격증은?', options: ['제초 검정 3급', '제초 검정 5급', '슈퍼 아르바이터', '라멘 마스터'], answer: '제초 검정 3급', exp: '평소엔 엉뚱해 보여도 우사기는 사실 제초 검정 3급을 가진 능력자입니다!' },
+            { char: 'armor_pochette', category: '등장인물', q: '토벌·제초 알바를 연결하거나 포셰트를 만들어 주는 이들은?', options: ['갑옷씨(요로이산)', '마법사', '용사님', '선생님'], answer: '갑옷씨(요로이산)', exp: '노동·포셰트·라멘 갑옷씨 등 다양한 역할을 하며 친구들을 도와줍니다.' },
+            { char: 'hachiware', category: '좋아하는 음식', q: '하치와레가 동굴에서 끓여 치이카와에게 대접한 요리는?', options: ['차르메라 라멘', '초코 케이크', '치즈 피자', '딸기 빙수'], answer: '차르메라 라멘', exp: '하치와레는 차르메라 라멘을 "차리메라"라고 귀엽게 잘못 부르기도 했습니다.' },
+            { char: 'rakko', category: '토벌 랭킹', q: '토벌 랭킹 1위로 망토를 두르고 엄청난 실력을 보여주는 선배는?', options: ['랏코', '쿠리만쥬', '모몽가', '시사'], answer: '랏코', exp: '랏코는 모두가 동경하는 랭킹 1위 강자이지만 달콤한 파르페를 아주 좋아합니다.' },
+            { char: 'chiikawa', category: '작품 제목', q: '한국어 제목 「먼작귀」는 어떤 말의 줄임말일까요?', options: ['뭔가 작고 귀여운 녀석', '멀리서 작게 귀를 기울이는', '먼지 작업하는 귀요미', '먼저 작별하는 귀염둥이'], answer: '뭔가 작고 귀여운 녀석', exp: '일본어 원제 ちいかわ 역시 "뭔가 작고 귀여운 녀석"의 줄임말입니다.' }
+        ];
+
+        const QUIZ_STORAGE_KEY = 'chiikawa_world_quiz_best_v1';
+        let quizBestScore = Number(localStorage.getItem(QUIZ_STORAGE_KEY) || 0);
+        let quizList = [];
+        let quizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let quizWrongs = [];
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showQuizScreen(id) {
+            ['quiz-screen-start', 'quiz-screen-play', 'quiz-screen-result'].forEach(sid => {
+                document.getElementById(sid).classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            Sound.init();
+            quizList = shuffle(QUESTION_BANK).slice(0, 10).map(item => ({
+                ...item,
+                shuffledOptions: shuffle(item.options)
+            }));
+            quizIdx = 0;
+            quizScore = 0;
+            quizWrongs = [];
+            showQuizScreen('quiz-screen-play');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const item = quizList[quizIdx];
+            document.getElementById('quiz-progress-text').textContent = `${quizIdx + 1} / 10`;
+            document.getElementById('quiz-progress-bar').style.width = `${(quizIdx + 1) * 10}%`;
+            document.getElementById('quiz-score').textContent = quizScore;
+            document.getElementById('quiz-category').textContent = item.category;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-char-svg').innerHTML = SVGS[item.char] || SVGS.chiikawa;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-wrap').classList.add('hidden');
+
+            document.getElementById('quiz-options').innerHTML = item.shuffledOptions.map((opt, idx) => `
+                <button type="button" data-opt="${opt.replace(/"/g, '&quot;')}" onclick="selectQuizOption(this)" class="option-btn w-full text-left px-4 py-3.5 rounded-2xl bg-white border-2 border-gray-200 font-bold text-gray-700 text-sm sm:text-base flex items-center gap-3 shadow-sm cursor-pointer">
+                    <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-600 text-xs flex items-center justify-center flex-shrink-0 font-display">${idx + 1}</span>
+                    <span class="flex-1">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        window.selectQuizOption = function(btn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const chosen = btn.getAttribute('data-opt');
+            const item = quizList[quizIdx];
+            const isCorrect = chosen === item.answer;
+
+            document.querySelectorAll('#quiz-options button').forEach(b => {
+                b.disabled = true;
+                b.classList.remove('cursor-pointer');
+                if (b.getAttribute('data-opt') === item.answer) {
+                    b.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 font-bold text-emerald-700 text-sm sm:text-base flex items-center gap-3 shadow-sm';
+                    b.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-emerald-400 text-white text-xs flex items-center justify-center flex-shrink-0 font-bold';
+                    b.querySelector('span:first-child').textContent = '✓';
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            const fbIcon = document.getElementById('quiz-fb-icon');
+            const fbTitle = document.getElementById('quiz-fb-title');
+            if (isCorrect) {
+                quizScore += 10;
+                document.getElementById('quiz-score').textContent = quizScore;
+                Sound.correct();
+                fb.className = 'rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 space-y-1 animate-fade-up';
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = '정답입니다! (+10점)';
+                fbTitle.className = 'text-emerald-700 font-display text-lg';
+            } else {
+                btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 font-bold text-rose-700 text-sm sm:text-base flex items-center gap-3 shadow-sm';
+                btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-full bg-rose-400 text-white text-xs flex items-center justify-center flex-shrink-0 font-bold';
+                btn.querySelector('span:first-child').textContent = '✕';
+                Sound.wrong();
+                quizWrongs.push({ q: item.q, my: chosen, ans: item.answer, exp: item.exp });
+                fb.className = 'rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 space-y-1 animate-fade-up';
+                fbIcon.textContent = '😢';
+                fbTitle.textContent = '아쉬워요! 오답이에요';
+                fbTitle.className = 'text-rose-600 font-display text-lg';
+            }
+            document.getElementById('quiz-fb-desc').textContent = item.exp;
+            fb.classList.remove('hidden');
+            document.getElementById('btn-quiz-next').textContent = quizIdx === 9 ? '결과 확인하기 →' : '다음 문제 →';
+            document.getElementById('quiz-next-wrap').classList.remove('hidden');
+        };
+
+        function showQuizResult() {
+            Sound.finish();
+            const isNewBest = quizScore > quizBestScore;
+            if (isNewBest) {
+                quizBestScore = quizScore;
+                localStorage.setItem(QUIZ_STORAGE_KEY, String(quizBestScore));
+            }
+            document.getElementById('quiz-res-score').textContent = quizScore;
+            document.getElementById('quiz-res-best').textContent = quizBestScore;
+            document.getElementById('quiz-best-start').textContent = quizBestScore;
+            document.getElementById('quiz-res-new-best').classList.toggle('hidden', !(isNewBest && quizScore > 0));
+
+            const em = document.getElementById('quiz-res-emoji');
+            const ti = document.getElementById('quiz-res-title');
+            const de = document.getElementById('quiz-res-desc');
+            if (quizScore >= 90) { em.textContent = '👑'; ti.textContent = '제초 검정 1급 마스터!'; de.textContent = '완벽해요! 치이카와 세계관을 꿰뚫고 계시네요!'; }
+            else if (quizScore >= 70) { em.textContent = '🎓'; ti.textContent = '하치와레급 치이카와 박사!'; de.textContent = '대단한 실력이에요! 조금만 더 하면 만점!'; }
+            else if (quizScore >= 40) { em.textContent = '📖'; ti.textContent = '열심히 공부 중인 치이카와'; de.textContent = '좋아요! 오답 노트를 보고 다시 도전해 보세요!'; }
+            else { em.textContent = '🐰'; ti.textContent = '우사기의 야하~ 도전기'; de.textContent = '캐릭터 사전을 한 번 보고 오면 금방 맞힐 수 있어요!'; }
+
+            if (quizScore >= 80 && typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 }, colors: ['#fb7185', '#38bdf8', '#facc15', '#34d399', '#c084fc'] });
+            }
+
+            if (quizWrongs.length === 0) {
+                document.getElementById('quiz-wrong-wrap').classList.add('hidden');
+                document.getElementById('quiz-perfect-note').classList.remove('hidden');
+            } else {
+                document.getElementById('quiz-perfect-note').classList.add('hidden');
+                document.getElementById('quiz-wrong-wrap').classList.remove('hidden');
+                document.getElementById('quiz-wrong-count').textContent = quizWrongs.length;
+                document.getElementById('quiz-wrong-list').innerHTML = quizWrongs.map((w, i) => `
+                    <div class="bg-white rounded-2xl p-3 border-2 border-rose-100 shadow-sm space-y-1 text-sm">
+                        <div class="font-bold text-gray-800">${i + 1}. ${w.q}</div>
+                        <div class="flex flex-wrap gap-2 text-xs font-bold">
+                            <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600">내 답: ${w.my}</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700">정답: ${w.ans}</span>
+                        </div>
+                        <p class="text-xs text-gray-500">${w.exp}</p>
+                    </div>
+                `).join('');
+            }
+            showQuizScreen('quiz-screen-result');
+        }
+
+        document.getElementById('btn-quiz-start').addEventListener('click', startQuiz);
+        document.getElementById('btn-quiz-retry').addEventListener('click', startQuiz);
+        document.getElementById('btn-quiz-home').addEventListener('click', () => {
+            document.getElementById('quiz-best-start').textContent = quizBestScore;
+            showQuizScreen('quiz-screen-start');
+        });
+        document.getElementById('btn-quiz-next').addEventListener('click', () => {
+            if (quizIdx < 9) { quizIdx++; renderQuizQuestion(); }
+            else showQuizResult();
+        });
+
+        // ==========================================
+        // 4. Snack Catching Game (Canvas Arcade)
+        // ==========================================
+        const GAME_STORAGE_KEY = 'chiikawa_world_game_best_v1';
+        let gameBestScore = Number(localStorage.getItem(GAME_STORAGE_KEY) || 0);
+        let selectedGameChar = 'chiikawa';
+
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gctx = gameCanvas.getContext('2d');
+        let gWidth = 480, gHeight = 620, gRafId = null;
+
+        const game = {
+            state: 'idle', // 'idle' | 'playing' | 'paused' | 'ended'
+            score: 0, timeLeft: 45, hearts: 3, combo: 0, maxCombo: 0, caughtCount: 0,
+            lastTime: 0, spawnTimer: 0,
+            player: { x: 240, y: 520, targetX: 240, size: 84, expr: 'normal', exprTimer: 0, invulnTimer: 0, wobble: 0 },
+            items: [], particles: [], popups: [], clouds: []
+        };
+        const gKeys = { left: false, right: false };
+
+        function drawGameCharacter(ctx, type, x, y, size, expression = 'normal', blink = false, wobble = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(wobble);
+            const s = size / 100;
+            ctx.scale(s, s);
+            if (blink) ctx.globalAlpha = 0.45;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.08)';
+            ctx.beginPath(); ctx.ellipse(0, 42, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#3f3430'; ctx.lineWidth = 4;
+
+            if (type === 'chiikawa') {
+                [-24, 24].forEach(ex => {
+                    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, -28, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffd1dc'; ctx.beginPath(); ctx.arc(ex, -28, 5, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (type === 'hachiware') {
+                ctx.fillStyle = '#60a5fa';
+                ctx.beginPath(); ctx.moveTo(-30, -14); ctx.lineTo(-26, -42); ctx.lineTo(-8, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(30, -14); ctx.lineTo(26, -42); ctx.lineTo(8, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (type === 'usagi') {
+                [-14, 14].forEach((ex, i) => {
+                    ctx.save(); ctx.translate(ex, -26); ctx.rotate(i === 0 ? -0.15 : 0.15);
+                    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.ellipse(0, -18, 9, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.ellipse(0, -16, 4.5, 13, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            ctx.fillStyle = type === 'usagi' ? '#fef08a' : '#fff';
+            ctx.beginPath(); ctx.ellipse(0, 6, 36, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            if (type === 'hachiware') {
+                ctx.save(); ctx.beginPath(); ctx.ellipse(0, 6, 35, 33, 0, 0, Math.PI * 2); ctx.clip();
+                ctx.fillStyle = '#60a5fa';
+                ctx.beginPath(); ctx.moveTo(-40, -35); ctx.lineTo(40, -35); ctx.lineTo(40, -8);
+                ctx.quadraticCurveTo(18, -8, 0, -20); ctx.quadraticCurveTo(-18, -8, -40, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+            ctx.beginPath(); ctx.ellipse(-19, 8, 7, 4.5, 0, 0, Math.PI * 2); ctx.ellipse(19, 8, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = '#3f3430'; ctx.fillStyle = '#3f3430';
+            if (expression === 'happy') {
+                ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(-13, 0, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+                ctx.beginPath(); ctx.arc(13, 0, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+                ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(0, 10, 7, 0, Math.PI); ctx.fill(); ctx.stroke();
+            } else if (expression === 'hurt') {
+                ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(-17, -4); ctx.lineTo(-10, 0); ctx.lineTo(-17, 4); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(17, -4); ctx.lineTo(10, 0); ctx.lineTo(17, 4); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 14, 6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(20, 4, 4, 0, Math.PI * 2); ctx.fill();
+            } else {
+                [-13, 13].forEach(ex => {
+                    ctx.fillStyle = '#3f3430'; ctx.beginPath(); ctx.arc(ex, -1, 5.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 1.5, -2.8, 2, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.lineWidth = 2.8;
+                ctx.beginPath(); ctx.moveTo(-6, 9); ctx.quadraticCurveTo(-3, 14, 0, 9); ctx.quadraticCurveTo(3, 14, 6, 9); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawGameItem(ctx, it) {
+            ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot || 0);
+            const r = it.size / 2;
+            ctx.lineWidth = 2.5; ctx.strokeStyle = '#3f3430';
+            if (it.type === 'pudding') {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.moveTo(-r*0.65, -r*0.45); ctx.lineTo(r*0.65, -r*0.45); ctx.lineTo(r*0.85, r*0.65); ctx.lineTo(-r*0.85, r*0.65); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath(); ctx.moveTo(-r*0.65, -r*0.45); ctx.lineTo(r*0.65, -r*0.45); ctx.quadraticCurveTo(r*0.45, -r*0.05, 0, -r*0.2); ctx.quadraticCurveTo(-r*0.45, -r*0.05, -r*0.65, -r*0.45); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(0, -r*0.62, r*0.22, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            } else if (it.type === 'ramen') {
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, r*0.85, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fcd34d'; ctx.beginPath(); ctx.ellipse(0, 0, r*0.82, r*0.3, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r*0.2, -r*0.05, r*0.18, 0, Math.PI*2); ctx.fill();
+            } else if (it.type === 'star') {
+                ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#f59e0b';
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                    const rad = i % 2 === 0 ? r * 0.95 : r * 0.45;
+                    if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+                    else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+                }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#7e22ce'; ctx.strokeStyle = '#3b0764';
+                ctx.beginPath();
+                for (let i = 0; i < 24; i++) {
+                    const ang = (i * Math.PI) / 12;
+                    const rad = i % 2 === 0 ? r * 0.95 : r * 0.65;
+                    if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+                    else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+                }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(-r*0.24, -r*0.05, r*0.17, 0, Math.PI*2); ctx.arc(r*0.24, -r*0.05, r*0.17, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function resizeGameCanvas() {
+            const rect = gameCanvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            gWidth = rect.width;
+            gHeight = rect.height;
+            gameCanvas.width = gWidth * dpr;
+            gameCanvas.height = gHeight * dpr;
+            gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            game.player.y = gHeight - 78;
+            game.player.x = Math.min(Math.max(game.player.x, 42), gWidth - 42);
+            game.player.targetX = game.player.x;
+            if (game.clouds.length === 0) {
+                for (let i = 0; i < 4; i++) game.clouds.push({ x: Math.random() * gWidth, y: 60 + i * 70, scale: 0.7 + Math.random() * 0.4, speed: 12 + Math.random() * 14 });
+            }
+        }
+
+        function renderGamePreviews() {
+            ['chiikawa', 'hachiware', 'usagi'].forEach(t => {
+                const c = document.getElementById(`gpreview-${t}`);
+                if (!c) return;
+                const p = c.getContext('2d');
+                p.clearRect(0, 0, c.width, c.height);
+                drawGameCharacter(p, t, c.width/2, c.height/2 + 4, 64, 'normal');
+            });
+        }
+
+        function updateGameHUD() {
+            document.getElementById('game-hud-score').textContent = game.score;
+            document.getElementById('game-hud-time').textContent = Math.max(0, Math.ceil(game.timeLeft));
+            document.getElementById('game-hud-hearts').textContent = '❤️'.repeat(Math.max(0, game.hearts)) + '🤍'.repeat(Math.max(0, 3 - game.hearts));
+            const wrap = document.getElementById('game-hud-combo-wrap');
+            if (game.combo >= 2) {
+                wrap.classList.remove('opacity-0', 'scale-75');
+                document.getElementById('game-hud-combo').textContent = game.combo;
+                document.getElementById('game-hud-mult').textContent = Math.floor(game.combo / 5) + 1;
+            } else wrap.classList.add('opacity-0', 'scale-75');
+        }
+
+        function startGameLoop() {
+            if (gRafId) cancelAnimationFrame(gRafId);
+            game.lastTime = 0;
+            gRafId = requestAnimationFrame(gameLoop);
+        }
+
+        function stopGameLoop() {
+            if (gRafId) {
+                cancelAnimationFrame(gRafId);
+                gRafId = null;
+            }
+        }
+
+        function startGame() {
+            Sound.init();
+            resizeGameCanvas();
+            game.state = 'playing';
+            game.score = 0; game.timeLeft = 45; game.hearts = 3;
+            game.combo = 0; game.maxCombo = 0; game.caughtCount = 0;
+            game.spawnTimer = 0.4; game.items = []; game.particles = []; game.popups = [];
+            game.player.x = gWidth / 2; game.player.targetX = gWidth / 2;
+            game.player.expr = 'normal'; game.player.exprTimer = 0; game.player.invulnTimer = 0;
+
+            document.getElementById('game-screen-start').classList.add('hidden');
+            document.getElementById('game-screen-pause').classList.add('hidden');
+            document.getElementById('game-screen-pause').classList.remove('flex');
+            document.getElementById('game-screen-result').classList.add('hidden');
+            document.getElementById('game-screen-result').classList.remove('flex');
+            document.getElementById('game-hud').classList.remove('hidden');
+            updateGameHUD();
+            startGameLoop();
+        }
+
+        function endGame() {
+            game.state = 'ended';
+            stopGameLoop();
+            Sound.gameOver();
+            document.getElementById('game-hud').classList.add('hidden');
+
+            const isNewBest = game.score > gameBestScore;
+            if (isNewBest) {
+                gameBestScore = game.score;
+                localStorage.setItem(GAME_STORAGE_KEY, String(gameBestScore));
+            }
+            document.getElementById('game-res-score').textContent = game.score;
+            document.getElementById('game-res-best').textContent = gameBestScore;
+            document.getElementById('game-res-combo').textContent = game.maxCombo;
+            document.getElementById('game-res-count').textContent = game.caughtCount;
+            document.getElementById('game-best-start').textContent = gameBestScore;
+            document.getElementById('game-res-badge').classList.toggle('hidden', !(isNewBest && game.score > 0));
+
+            const rc = document.getElementById('gpreview-result');
+            const rctx = rc.getContext('2d');
+            rctx.clearRect(0, 0, rc.width, rc.height);
+            drawGameCharacter(rctx, selectedGameChar, rc.width/2, rc.height/2 + 6, 86, game.hearts > 0 ? 'happy' : 'hurt');
+
+            const res = document.getElementById('game-screen-result');
+            res.classList.remove('hidden'); res.classList.add('flex');
+        }
+
+        function gameLoop(ts) {
+            if (game.state !== 'playing') return;
+            if (!game.lastTime) game.lastTime = ts;
+            const dt = Math.min((ts - game.lastTime) / 1000, 0.05);
+            game.lastTime = ts;
+
+            // Sky & Grass
+            const sky = gctx.createLinearGradient(0, 0, 0, gHeight);
+            sky.addColorStop(0, '#bae6fd'); sky.addColorStop(0.58, '#e0f2fe'); sky.addColorStop(0.8, '#fef9c3'); sky.addColorStop(1, '#dcfce7');
+            gctx.fillStyle = sky; gctx.fillRect(0, 0, gWidth, gHeight);
+            gctx.fillStyle = '#fde047'; gctx.beginPath(); gctx.arc(gWidth - 60, 62, 28, 0, Math.PI * 2); gctx.fill();
+            game.clouds.forEach(c => {
+                c.x += c.speed * dt; if (c.x > gWidth + 70) c.x = -70;
+                gctx.save(); gctx.translate(c.x, c.y); gctx.scale(c.scale, c.scale);
+                gctx.fillStyle = 'rgba(255,255,255,0.85)';
+                gctx.beginPath(); gctx.arc(0,0,22,0,Math.PI*2); gctx.arc(20,-5,18,0,Math.PI*2); gctx.arc(-20,-2,16,0,Math.PI*2); gctx.fill();
+                gctx.restore();
+            });
+            gctx.fillStyle = '#86efac';
+            gctx.beginPath(); gctx.moveTo(0, gHeight - 62); gctx.quadraticCurveTo(gWidth*0.5, gHeight - 92, gWidth, gHeight - 60); gctx.lineTo(gWidth, gHeight); gctx.lineTo(0, gHeight); gctx.closePath(); gctx.fill();
+
+            // Timer
+            game.timeLeft -= dt;
+            if (game.timeLeft <= 0) { game.timeLeft = 0; updateGameHUD(); endGame(); return; }
+
+            // Player Move
+            if (gKeys.left) game.player.targetX -= 420 * dt;
+            if (gKeys.right) game.player.targetX += 420 * dt;
+            game.player.targetX = Math.max(40, Math.min(gWidth - 40, game.player.targetX));
+            const dx = game.player.targetX - game.player.x;
+            game.player.x += dx * Math.min(1, dt * 16);
+            game.player.wobble = Math.max(-0.14, Math.min(0.14, dx * 0.008));
+            if (game.player.exprTimer > 0 && (game.player.exprTimer -= dt) <= 0) game.player.expr = 'normal';
+            if (game.player.invulnTimer > 0) game.player.invulnTimer -= dt;
+
+            // Spawn Items
+            game.spawnTimer -= dt;
+            if (game.spawnTimer <= 0) {
+                const margin = 35, rand = Math.random();
+                let type = 'pudding', pts = 10, size = 38, spd = 170 + Math.random()*60 + (45 - game.timeLeft)*2.6;
+                if (rand < 0.24) { type = 'dust'; pts = 0; size = 36; spd += 20; }
+                else if (rand < 0.4) { type = 'star'; pts = 30; size = 40; spd += 30; }
+                else if (rand < 0.66) { type = 'ramen'; pts = 20; size = 42; spd += 10; }
+                game.items.push({ type, x: margin + Math.random()*(gWidth - margin*2), y: -32, size, points: pts, speed: spd, rot: 0, rotSpeed: (Math.random()-0.5)*2 });
+                game.spawnTimer = Math.max(0.38, 0.85 - (45 - game.timeLeft)*0.009);
+            }
+
+            // Update & Collide
+            for (let i = game.items.length - 1; i >= 0; i--) {
+                const it = game.items[i];
+                it.y += it.speed * dt; it.rot += it.rotSpeed * dt;
+                const dist = Math.hypot(it.x - game.player.x, it.y - (game.player.y - 6));
+                if (dist < game.player.size*0.42 + it.size*0.4) {
+                    if (it.type === 'dust') {
+                        if (game.player.invulnTimer <= 0) {
+                            Sound.hitDust(); game.hearts -= 1; game.combo = 0;
+                            game.player.expr = 'hurt'; game.player.exprTimer = 0.7; game.player.invulnTimer = 1.1;
+                            game.popups.push({ x: game.player.x, y: game.player.y - 45, text: '아야! -1❤️', color: '#7e22ce', life: 0.8 });
+                            updateGameHUD();
+                            if (game.hearts <= 0) { endGame(); return; }
+                        }
+                    } else {
+                        game.combo++; if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+                        game.caughtCount++;
+                        const gained = it.points * (Math.floor(game.combo / 5) + 1);
+                        game.score += gained;
+                        game.player.expr = 'happy'; game.player.exprTimer = 0.35;
+                        if (game.combo % 5 === 0) {
+                            Sound.comboBonus();
+                            game.popups.push({ x: game.player.x, y: game.player.y - 65, text: `✨ ${game.combo}콤보!`, color: '#f59e0b', life: 0.9 });
+                        } else Sound.catchSnack(it.type === 'star');
+                        game.popups.push({ x: it.x, y: it.y - 16, text: `+${gained}`, color: it.type === 'star' ? '#eab308' : '#f43f5e', life: 0.75 });
+                        updateGameHUD();
+                    }
+                    game.items.splice(i, 1); continue;
+                }
+                if (it.y > gHeight + 45) game.items.splice(i, 1);
+            }
+
+            game.items.forEach(it => drawGameItem(gctx, it));
+            const blink = game.player.invulnTimer > 0 && Math.floor(game.player.invulnTimer * 12) % 2 === 0;
+            drawGameCharacter(gctx, selectedGameChar, game.player.x, game.player.y, game.player.size, game.player.expr, blink, game.player.wobble);
+
+            for (let i = game.popups.length - 1; i >= 0; i--) {
+                const p = game.popups[i]; p.y -= 50 * dt; p.life -= dt;
+                if (p.life <= 0) { game.popups.splice(i, 1); continue; }
+                gctx.save(); gctx.globalAlpha = Math.max(0, p.life * 1.4);
+                gctx.font = 'bold 20px Jua, sans-serif'; gctx.textAlign = 'center';
+                gctx.lineWidth = 4; gctx.strokeStyle = '#fff'; gctx.strokeText(p.text, p.x, p.y);
+                gctx.fillStyle = p.color; gctx.fillText(p.text, p.x, p.y); gctx.restore();
+            }
+
+            document.getElementById('game-hud-time').textContent = Math.max(0, Math.ceil(game.timeLeft));
+            gRafId = requestAnimationFrame(gameLoop);
+        }
+
+        window.selectGameChar = function(type) {
+            selectedGameChar = type;
+            ['chiikawa', 'hachiware', 'usagi'].forEach(c => {
+                document.getElementById(`gcard-${c}`).className = 'game-char-card bg-white rounded-2xl p-2 flex flex-col items-center cursor-pointer shadow-sm';
+            });
+            document.getElementById(`gcard-${type}`).classList.add(`selected-${type}`);
+            Sound.catchSnack(false);
+        };
+
+        document.getElementById('btn-game-start').addEventListener('click', startGame);
+        document.getElementById('btn-game-retry').addEventListener('click', startGame);
+        document.getElementById('btn-game-change').addEventListener('click', () => {
+            game.state = 'idle';
+            document.getElementById('game-screen-result').classList.add('hidden');
+            document.getElementById('game-screen-result').classList.remove('flex');
+            document.getElementById('game-screen-start').classList.remove('hidden');
+        });
+        document.getElementById('btn-game-resume').addEventListener('click', () => {
+            game.state = 'playing';
+            document.getElementById('game-screen-pause').classList.add('hidden');
+            document.getElementById('game-screen-pause').classList.remove('flex');
+            startGameLoop();
+        });
+        document.getElementById('btn-game-quit').addEventListener('click', () => {
+            game.state = 'idle'; stopGameLoop();
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('game-screen-pause').classList.add('hidden');
+            document.getElementById('game-screen-pause').classList.remove('flex');
+            document.getElementById('game-screen-start').classList.remove('hidden');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') gKeys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') gKeys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') gKeys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') gKeys.right = false;
+        });
+        gameCanvas.addEventListener('mousemove', (e) => {
+            if (game.state === 'playing') game.player.targetX = e.clientX - gameCanvas.getBoundingClientRect().left;
+        });
+        gameCanvas.addEventListener('touchmove', (e) => {
+            if (game.state === 'playing' && e.touches.length > 0) {
+                e.preventDefault();
+                game.player.targetX = e.touches[0].clientX - gameCanvas.getBoundingClientRect().left;
+            }
+        }, { passive: false });
+        gameCanvas.addEventListener('touchstart', (e) => {
+            if (game.state === 'playing' && e.touches.length > 0) {
+                game.player.targetX = e.touches[0].clientX - gameCanvas.getBoundingClientRect().left;
+            }
+        }, { passive: true });
+        window.addEventListener('resize', () => { if (!document.getElementById('tab-game').classList.contains('hidden')) resizeGameCanvas(); });
+
+        // ==========================================
+        // 5. Tab Switching (with Safe Game Pause)
+        // ==========================================
+        window.switchTab = function(tab) {
+            Sound.click();
+            // Pause game if leaving game tab while playing
+            if (tab !== 'game' && game.state === 'playing') {
+                game.state = 'paused';
+                stopGameLoop();
+                document.getElementById('game-screen-pause').classList.remove('hidden');
+                document.getElementById('game-screen-pause').classList.add('flex');
+            }
+
+            ['dict', 'quiz', 'game'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+
+            if (tab === 'game') {
+                document.getElementById('game-best-start').textContent = gameBestScore;
+                setTimeout(() => { resizeGameCanvas(); renderGamePreviews(); }, 30);
+            } else if (tab === 'quiz') {
+                document.getElementById('quiz-best-start').textContent = quizBestScore;
+            }
+        };
+
+        // ==========================================
+        // 6. Initialize App
+        // ==========================================
+        window.onload = function() {
+            document.getElementById('quiz-hero-hachiware').innerHTML = SVGS.hachiware;
+            document.getElementById('quiz-hero-chiikawa').innerHTML = SVGS.chiikawa;
+            document.getElementById('quiz-hero-usagi').innerHTML = SVGS.usagi;
+            document.getElementById('quiz-best-start').textContent = quizBestScore;
+            document.getElementById('game-best-start').textContent = gameBestScore;
+            renderDictionary();
+            renderGamePreviews();
+        };
+    </script>
+</body>
+</html>
