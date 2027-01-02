@@ -93,6 +93,10 @@
 <body class="min-h-screen flex flex-col">
     <a href="./" style="display:block;padding:12px 18px;color:#76553a;text-decoration:none;font:600 14px sans-serif">← 메인 페이지</a>
 
+    <aside style="padding:12px 18px;background:#fff7e9;color:#654b32;font:500 14px sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button id="winter-sync-connect" type="button" style="padding:8px 12px;border:1px solid #bb936d;border-radius:10px;background:white;color:#654b32;cursor:pointer">서버 연결</button>
+        <span id="winter-sync-status" role="status" aria-live="polite">현재 이 기기에 저장 중 · 서버 연결을 눌러 공유하세요.</span>
+    </aside>
     <!-- Top Navigation Bar -->
     <header class="bg-white/90 backdrop-blur-md border-b border-warm-border sticky top-0 z-30 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -406,6 +410,7 @@
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (typeof window.queueWinterSync === 'function') window.queueWinterSync();
             } catch (e) {
                 console.error('Failed to save state:', e);
                 showToast('저장에 실패했습니다. 저장 공간을 확인하세요.', '⚠️');
@@ -1080,5 +1085,6 @@
         // Initial Render
         renderApp();
     </script>
+    <script src="winter-sync.js"></script>
 </body>
 </html>
